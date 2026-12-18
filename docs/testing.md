@@ -32,6 +32,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\headless.ps1
 PowerShell 7로 볼 때는 `powershell`을 `pwsh`로 바꿔요. 두 쪽 모두에서 돌려야 해요. 5.1은 내장 git 완성을, 7은 carapace를 타므로 결과가 달라요.
 
 
+## terminal-profile: 터미널에 올리는 스크립트는 어떻게 시험해요?
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\terminal-profile.ps1
+```
+
+`%TEMP%\qwreey-pwsh-terminal-profile`에 `settings.json`을 여러 모양으로 지어내고, `terminal-profile.ps1`이 거기에 넣고 빼게 해요. 실제 Windows Terminal과 VS Code는 건드리지 않아요.
+
+- 넣기 전 상태, 넣은 뒤 상태, 한 번 더 넣어도 파일이 그대로인지
+- 넣은 파일이 JSON으로 읽히는지. 주석이 있는 파일은 PowerShell 7에서만 읽어 봐요
+- 뺀 뒤 파일이 넣기 전과 바이트까지 같은지. 그렇게 돌아오지 않는 사례(파일 없음, 두 줄로 적힌 빈 객체, 빈 프로필 목록, 손으로 넣은 옛 항목)는 뺀 뒤의 내용을 찍어요
+- JSON이 아닌 파일과 UTF-8이 아닌 파일에서 오류를 내고 파일을 그대로 두는지
+- 설정 파일 옆에 임시 파일이 남지 않는지
+
+틀린 곳에는 `DIFFERS`가 찍혀요. 5.1과 7 양쪽에서 돌려요.
+
+실제 Windows Terminal에 올렸을 때는 Windows Terminal의 `settings.json`에 `"source": "qpwsh"` 항목이 생겼는지로 확인해요. Windows Terminal은 설정을 다시 읽을 때 조각 파일도 다시 읽어요.
+
+
 ## interactive: 실제로 키를 눌러야 하는 것은 어떻게 시험해요?
 
 ```powershell

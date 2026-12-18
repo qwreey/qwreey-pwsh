@@ -19,7 +19,8 @@
 - [x] **`docs/`의 어조를 README와 맞춤.** README에 이어 `docs/`의 여섯 문서도 qwreey-voice 지침(질문 머리말, 해요체)으로 바꿨어요. 내용은 그대로예요. (2026-12-18)
 - [ ] **완성 목록의 색을 사용자가 확인.** 폴더 파랑 `698EFF`, 설명 `B3A06D`, 선택 배경 `3A3A3A`. carapace 색은 밝은 색으로 바꿔 입혔어요. 마음에 안 들면 `Get-QwreeyPagerConfig`의 값만 바꾸면 돼요.
 - [ ] **색과 모양을 눈으로 확인.** 지금까지는 터미널 내용을 글자로만 읽었어요. Windows Terminal, VS Code 통합 터미널, 구형 conhost 각각에서 봐야 해요. quietline-fish와 나란히 놓고 비교하면 좋아요.
-- [ ] **VS Code 프로필 설정과 `shell.cmd` 실행 확인.** README에 적은 JSON이 그대로 동작하는지 봐요.
+- [ ] **VS Code에 올린 프로필과 `shell.cmd` 실행 확인.** `terminal-profile.ps1`이 실제 `settings.json`에 넣은 항목으로 VS Code가 셸을 여는지 봐요. 이 PC에는 VS Code가 없어서 사용자가 다른 PC에서 보기로 했어요.
+- [ ] **Windows Terminal에서 `qpwsh`를 골라 열어 보기.** 목록에 올라간 것까지만 확인했어요. 뺀 뒤 메뉴에서 사라지는지도 같이 봐요.
 - [ ] **PowerShell 7에서 `cd` 직후 mise 도구 전환 확인.** `mise.toml`이 있는 폴더로 들어갔을 때 바로 반영되는지 봐요.
 - [ ] **다른 PC에서 확인.** 지금까지 한 대에서만 돌렸어요. Git과 mise만 깔린 깨끗한 Windows가 이상적이에요.
 
@@ -31,7 +32,7 @@
 - [ ] **프롬프트의 구현 노트를 quietline-pwsh 저장소로 옮길지 결정.** 지금은 이 저장소의 [internals.md](internals.md)에 있어요. quietline-pwsh에는 README만 있어요.
 - [x] **라이선스 파일.** 사용자가 MIT로 정했어요. 두 저장소 모두 `LICENSE`를 넣었어요. 글은 qwreey-harness의 qwreey-license 플러그인으로 GitHub의 정본을 받아 채웠고, 정본과 대조했어요. 저작권자 표기는 qwreey-harness와 같은 `qwreey`예요. (2026-12-18)
 - [ ] **온보딩 문서 갱신.** 지금 문서는 독자가 PowerShell, 명령 프롬프트, Git Bash를 번갈아 열어요. qwreey-pwsh 하나로 통일하고 mintty 붙여넣기 주의사항을 뺄 수 있어요. SSH 키 생성 단계가 PowerShell에서도 그대로 되는지는 확인이 필요해요.
-- [ ] **Windows Terminal 안내 추가.** 프로필을 넣는 방법을 README에 적어요.
+- [x] **Windows Terminal 안내 추가.** 사용자가 요청해서 안내 대신 스크립트(`terminal-profile.ps1`)로 만들었어요. VS Code에도 같이 올려요. (2026-12-18)
 
 
 ## 3. 개선
