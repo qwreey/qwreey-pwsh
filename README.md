@@ -273,3 +273,8 @@ local.ps1                   개인 설정 (git 추적 안 함)
 ## 지우려면요?
 
 폴더를 지우고, VS Code `settings.json`에 넣었던 프로필 항목을 지우면 끝이에요.
+
+
+## 라이선스는요?
+
+MIT예요. 전문은 [LICENSE](LICENSE)에 있어요.
