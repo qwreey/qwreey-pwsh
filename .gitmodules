@@ -1,0 +1,3 @@
+[submodule "quietline-pwsh"]
+	path = quietline-pwsh
+	url = ../quietline-pwsh.git
