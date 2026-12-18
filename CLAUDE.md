@@ -17,16 +17,10 @@ Windows용 PowerShell 환경을 폴더 하나로 제공합니다. 프롬프트(`
 
 ## 항상 지킬 것
 
-- **`.ps1`, `.psm1`은 ASCII만.** Windows PowerShell 5.1이 BOM 없는 파일을 시스템 코드 페이지로 읽습니다. 특수 문자는 `[char]0x2581`처럼 코드 포인트로, 주석은 영어로 씁니다.
-- **PowerShell 5.1에서 돌아가야 함.** 삼항 연산자, `??`, `&&`, `` `e ``를 쓰지 않습니다.
 - **폴더 밖에 아무것도 두지 않음.** 모듈 설치, 사용자 프로필 수정, 실행 파일 다운로드를 하지 않습니다. 기록과 캐시는 `data/`에 둡니다.
 - **도구는 감지만 함.** mise, carapace, git, eza가 있으면 연결하고 없으면 조용히 건너뜁니다. carapace는 PowerShell 7에서만 연결합니다.
-- **시험은 PowerShell 도구로 띄움.** Bash 도구(Git Bash)에서 `powershell`을 띄우면 PATH 앞에 Git의 `usr\bin`이 이미 들어 있어서 명령 충돌 결과가 실제와 달라집니다.
-- **`quietline-pwsh/`는 별도 저장소.** `qwreey/quietline-pwsh`가 서브모듈로 들어와 있습니다. 이 폴더 밖의 것을 참조하지 않습니다. 그 안을 고쳤으면 그 저장소에서 먼저 커밋하고, 이 저장소에서는 서브모듈이 가리키는 커밋을 올립니다. 저장소를 합치거나 나누는 일은 사용자에게 묻습니다.
-- **프롬프트에 보이는 것을 더할 때는 조각 파일로.** `quietline-pwsh/prompts/`에 파일을 만들고 `conf.default.ps1`에 놓습니다. 색, 기호, 문턱값은 조각의 `Defaults`에 옵션으로 둡니다. 구조는 quietline-fish를 따릅니다.
-- **작업 폴더의 이름(투입된 프로젝트 이름)을 어디에도 적지 않음.** 예시 경로는 `~/Des/project`처럼 중립적인 것으로 씁니다.
-- **코드 모양은 qwreey-conventions의 `readable-code`, `comments` 규칙대로.** 규칙의 경로 목록에 `.ps1`이 없어 자동으로 실리지 않으니 직접 지킵니다: 함수 바로 위에 무엇을 돌려주는지 한 줄, 긴 함수는 단계 사이에 빈 줄과 짧은 영어 라벨, 본문 안의 이유는 한 줄, 한 글자 변수와 구분선 주석 금지.
-- **README와 `docs/`는 qwreey-voice의 어조로.** 큰 머리말은 읽는 사람이 궁금해할 질문, 문장은 해요체, 처음 나오는 용어는 그 자리에서 풉니다.
+- **`quietline-pwsh/`는 별도 저장소.** `qwreey/quietline-pwsh`가 서브모듈로 들어와 있습니다. 그 안의 규칙은 [quietline-pwsh/CLAUDE.md](quietline-pwsh/CLAUDE.md)에 있습니다. 그 안을 고쳤으면 그 저장소에서 먼저 커밋하고, 이 저장소에서는 서브모듈이 가리키는 커밋을 올립니다.
+- **나머지 규칙은 `.claude/rules/`에.** `publishing.md`(커밋과 올리기: 프로젝트 이름 금지, push 순서, 기록 다시 쓰기)는 늘 실리고, `powershell-code.md`(스크립트: ASCII, 5.1 호환, 코드 모양)와 `docs-voice.md`(README와 `docs/`의 어조)는 해당 파일을 만질 때 실립니다.
 
 ## 고친 뒤
 
@@ -62,6 +56,7 @@ quietline-pwsh/             프롬프트. 별도 저장소(서브모듈), quietl
   git-info.ps1              저장소를 보는 조각들이 같이 쓰는 것
   prompts/                  조각마다 파일 하나
 tests/                      시험 스크립트
+.claude/rules/              에이전트가 지킬 규칙 (파일 종류별)
 docs/                       이 프로젝트의 기록
 data/                       히스토리와 캐시 (git 추적 안 함)
 local.ps1                   개인 설정 (git 추적 안 함)
