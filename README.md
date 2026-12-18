@@ -25,21 +25,21 @@ Windows에서 쓸 만한 PowerShell 환경을 폴더 하나에 담은 거예요.
 ## 어떻게 받아요?
 
 ```powershell
-git clone --recurse-submodules https://github.com/qwreey/qwreey-pwsh "$HOME\.qwreey-pwsh"
+git clone --recurse-submodules https://github.com/qwreey/qwreey-pwsh "$HOME\.config\qwreey-pwsh"
 ```
 
-위치는 어디든 괜찮아요.
+위치는 어디든 괜찮아요. 다른 곳에 받았다면 아래에 나오는 경로도 그 위치로 바꿔 주세요.
 
 `--recurse-submodules`는 프롬프트를 같이 받는 옵션이에요. 프롬프트는 별도 저장소라서, 빼먹으면 프롬프트 없이 열리고 고치는 명령이 한 줄 나와요. 그 명령은 이거예요.
 
 ```powershell
-git -C "$HOME\.qwreey-pwsh" submodule update --init
+git -C "$HOME\.config\qwreey-pwsh" submodule update --init
 ```
 
 나중에 새 버전을 받을 때는 이렇게 해요.
 
 ```powershell
-git -C "$HOME\.qwreey-pwsh" pull --recurse-submodules
+git -C "$HOME\.config\qwreey-pwsh" pull --recurse-submodules
 ```
 
 ZIP으로 받는 것은 피해 주세요. Windows가 "인터넷에서 받은 파일" 표시를 붙여서 실행이 막혀요.
@@ -57,7 +57,7 @@ ZIP으로 받는 것은 피해 주세요. Windows가 "인터넷에서 받은 파
 		"path": ["pwsh.exe", "powershell.exe"],
 		"args": [
 			"-NoLogo", "-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-NoExit",
-			"-File", "${env:USERPROFILE}\\.qwreey-pwsh\\profile.ps1"
+			"-File", "${env:USERPROFILE}\\.config\\qwreey-pwsh\\profile.ps1"
 		]
 	}
 },
@@ -69,7 +69,7 @@ ZIP으로 받는 것은 피해 주세요. Windows가 "인터넷에서 받은 파
 **직접**: 아무 터미널에서나 이렇게 실행해요.
 
 ```powershell
-pwsh -NoLogo -NoProfile -ExecutionPolicy RemoteSigned -NoExit -File "$HOME\.qwreey-pwsh\profile.ps1"
+pwsh -NoLogo -NoProfile -ExecutionPolicy RemoteSigned -NoExit -File "$HOME\.config\qwreey-pwsh\profile.ps1"
 ```
 
 `-ExecutionPolicy`는 그 창에만 적용돼요. 시스템 설정은 바뀌지 않아요.
