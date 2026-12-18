@@ -68,6 +68,7 @@ quietline-fish의 기본 설정(`conf.d/00-qtm_conf_default.fish`)을 기준으�
 | 내장 git 완성 | headless | 정상 | carapace가 대신함 |
 | carapace 완성 (git 옵션 설명, `git add`의 변경 파일 목록) | headless, 실제 터미널 | 연결 안 함 | 정상 |
 | mise 완성 | headless | 정상 | 정상 |
+| carapace 스펙(사용자가 만든 완성)을 넣으면 캐시를 지우지 않아도 다음 셸에서 완성이 뜨고, 빼면 사라짐 | 실제 스펙 폴더에 지어낸 명령의 스펙을 넣고 빼며 `TabExpansion2`로 확인 | 연결 안 함 | 정상 |
 | `winget list \| grep -i clip`, `git log \| head`, 한글이 든 줄 | headless, 실제 터미널 | 정상 | 정상 |
 | 프롬프트를 여러 번 거친 뒤에도 `grep`이 남아 있음 (mise가 프롬프트마다 PATH를 다시 씀) | 실제 터미널 | 정상 | 정상 |
 | `ls`가 여러 열로 나옴 (함수 안에서도 터미널로 인식), `ll lib\*.ps1` | 실제 터미널 | 정상 (Git의 `ls`) | 정상 (Git의 `ls`) |

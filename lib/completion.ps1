@@ -7,8 +7,8 @@
 #
 # It is kept in data/cache so the tool is not started on every launch. A copy
 # is good as long as the executable it came from has the same path, size and
-# date.
-function Get-QwreeyInitScript([string]$Name, [string]$Exe, [string[]]$Arguments) {
+# date - and $With, whatever else the answer depends on, reads the same.
+function Get-QwreeyInitScript([string]$Name, [string]$Exe, [string[]]$Arguments, [string]$With = '') {
 	$cacheDir = Join-Path $QwreeyPwsh.Data 'cache'
 	$file = Join-Path $cacheDir "$Name.ps1"
 
@@ -17,6 +17,7 @@ function Get-QwreeyInitScript([string]$Name, [string]$Exe, [string[]]$Arguments)
 	try {
 		$item = Get-Item -LiteralPath $Exe -ErrorAction Stop
 		$stamp = "# $Exe $($item.Length) $($item.LastWriteTimeUtc.Ticks)"
+		if ($With) { $stamp += " $With" }
 		if ([IO.File]::Exists($file)) {
 			$lines = [IO.File]::ReadAllLines($file)
 			if ($lines.Count -gt 1 -and $lines[0] -eq $stamp) {
@@ -150,8 +151,22 @@ if ($qwreeyCarapace) {
 		}
 	}
 
+	# carapace's script names every command it completes at the time it is
+	# made, and among them are the user's own: one for each .yaml right in the
+	# specs folder, called what the file is called. A kept copy knows nothing
+	# of a spec added since, so the file names are part of what it is good for.
+	$qwreeySpecDir = $env:XDG_CONFIG_HOME
+	if (-not $qwreeySpecDir) { $qwreeySpecDir = $env:APPDATA }
+	$qwreeySpecDir = Join-Path $qwreeySpecDir 'carapace\specs'
+	$qwreeySpecs = ''
+	if ([IO.Directory]::Exists($qwreeySpecDir)) {
+		$qwreeySpecs = @(foreach ($qwreeySpecFile in [IO.Directory]::GetFiles($qwreeySpecDir, '*.yaml')) {
+			[IO.Path]::GetFileName($qwreeySpecFile)
+		}) -join ','
+	}
+
 	$QwreeyPwsh.Carapace = $qwreeyCarapace
-	$qwreeyInit = Get-QwreeyInitScript 'carapace' $qwreeyCarapace @('_carapace', 'powershell')
+	$qwreeyInit = Get-QwreeyInitScript 'carapace' $qwreeyCarapace @('_carapace', 'powershell') $qwreeySpecs
 	if ($qwreeyInit) {
 		# carapace's completer is registered through the wrapper above. If
 		# carapace ever words these lines differently, nothing is replaced
@@ -162,4 +177,5 @@ if ($qwreeyCarapace) {
 }
 
 Remove-Variable qwreeyTool, qwreeyInit, qwreeyCarapace, _qwreey_carapace_completer -ErrorAction SilentlyContinue
+Remove-Variable qwreeySpecDir, qwreeySpecs, qwreeySpecFile -ErrorAction SilentlyContinue
 Remove-Item function:Get-QwreeyInitScript -ErrorAction SilentlyContinue
