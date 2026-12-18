@@ -89,7 +89,7 @@ quietline-fish의 기본 설정(`conf.d/00-qtm_conf_default.fish`)을 기준으�
 | Windows Terminal, 구형 conhost에서의 표시 | 시험한 곳은 Claude 앱의 터미널 패널뿐이에요 |
 | PowerShell 7에서 mise의 디렉터리 변경 훅 | 프롬프트는 정상이지만 `cd` 직후 도구 전환을 따로 확인하지 않았어요 |
 | carapace 버전이 바뀔 때 캐시 갱신 | 한 버전으로만 시험했어요 |
-| 다른 PC | 시험한 PC는 한 대예요 |
+| 다른 PC | 시험한 PC는 한 대예요. GitHub에서 새로 받아 돌려 보는 것까지는 이 PC에서 했어요 |
 
 
 ## 얼마나 걸려요?
