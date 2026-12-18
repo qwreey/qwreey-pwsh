@@ -45,6 +45,31 @@ git -C "$HOME\.config\qwreey-pwsh" pull --recurse-submodules
 ZIP으로 받는 것은 피해 주세요. Windows가 "인터넷에서 받은 파일" 표시를 붙여서 실행이 막혀요.
 
 
+## 뭘 더 깔면 좋아요?
+
+없어도 열리지만, 있으면 그만큼 더 편해져요. 있는지는 셸을 열 때마다 알아서 확인하니까, 나중에 깔아도 셸만 새로 열면 돼요.
+
+**PowerShell 7**: Windows에 들어 있는 PowerShell 5.1의 새 버전이에요. 회색 제안과 `&&`가 생기고, 폴더를 옮기면 mise가 바로 반영돼요.
+
+```powershell
+winget install --id Microsoft.PowerShell --source winget
+```
+
+**carapace**: 수백 개 명령의 자동완성을 모아 둔 도구예요. 없으면 git과 mise에만 설명이 붙고, 있으면 나머지 명령에도 붙어요. PowerShell 7에서만 연결돼요.
+
+```powershell
+mise use -g carapace
+```
+
+**eza**: 색과 아이콘이 붙는 `ls`예요. 없으면 `ls`, `ll`, `la`가 Git에 들어 있는 `ls`로 동작하고, 있으면 eza로 동작해요.
+
+```powershell
+mise use -g eza
+```
+
+eza의 아이콘은 Nerd Font(아이콘 글자가 들어 있는 글꼴)로 그려요. 터미널 글꼴을 Nerd Font로 맞춰 두었다고 보고 기본으로 켜 두었어요. 아이콘 자리에 네모가 보이면 글꼴이 아직 안 맞은 거예요.
+
+
 ## 어떻게 열어요?
 
 세 가지 중 편한 쪽을 고르면 돼요.
@@ -73,31 +98,6 @@ pwsh -NoLogo -NoProfile -ExecutionPolicy RemoteSigned -NoExit -File "$HOME\.conf
 ```
 
 `-ExecutionPolicy`는 그 창에만 적용돼요. 시스템 설정은 바뀌지 않아요.
-
-
-## 뭘 더 깔면 좋아요?
-
-없어도 열리지만, 있으면 그만큼 더 편해져요. 있는지는 열 때마다 알아서 확인하니까 깔고 나서 셸만 새로 열면 돼요.
-
-**PowerShell 7**: Windows에 들어 있는 PowerShell 5.1의 새 버전이에요. 회색 제안과 `&&`가 생기고, 폴더를 옮기면 mise가 바로 반영돼요.
-
-```powershell
-winget install --id Microsoft.PowerShell --source winget
-```
-
-**carapace**: 수백 개 명령의 자동완성을 모아 둔 도구예요. 없으면 git과 mise에만 설명이 붙고, 있으면 나머지 명령에도 붙어요. PowerShell 7에서만 연결돼요.
-
-```powershell
-mise use -g carapace
-```
-
-**eza**: 색과 아이콘이 붙는 `ls`예요. 없으면 `ls`, `ll`, `la`가 Git에 들어 있는 `ls`로 동작하고, 있으면 eza로 동작해요.
-
-```powershell
-mise use -g eza
-```
-
-eza의 아이콘은 Nerd Font(아이콘 글자가 들어 있는 글꼴)로 그려요. 터미널 글꼴을 Nerd Font로 맞춰 두었다고 보고 기본으로 켜 두었어요. 아이콘 자리에 네모가 보이면 글꼴이 아직 안 맞은 거예요.
 
 
 ## grep 같은 명령도 돼요?
