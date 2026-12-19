@@ -151,7 +151,9 @@ foreach ($case in $cases) {
 
 	& $script @run | Out-Null
 	"    add again changes nothing: $(Compare-Bytes $added (Read-Bytes $settings))"
-	"    fragment: $(([IO.File]::ReadAllText($fragment) | ConvertFrom-Json).profiles[0].commandline)"
+	$written = ([IO.File]::ReadAllText($fragment) | ConvertFrom-Json).profiles[0]
+	"    fragment: $($written.commandline)"
+	"    fragment starts in: $($written.startingDirectory)"
 
 	& $script @run -Remove | ForEach-Object { "    remove: $_" }
 	if ($case.Back) { "    file is back as it was: $(Compare-Bytes $before (Read-Bytes $settings))" }

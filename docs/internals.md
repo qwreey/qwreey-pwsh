@@ -284,6 +284,7 @@ carapace는 자기가 모르는 명령의 완성을 YAML 파일(스펙)로 받�
 
 - **명령줄에는 프로그램이 하나만 들어가요.** 그래서 올릴 때 `pwsh.exe`가 PATH에 있으면 그것을, 없으면 `powershell.exe`를 적어요. 파일 내용이 지금 쓸 내용과 다르면 `-Show`가 다시 돌리라고 알려요.
 - **조각은 설정을 다시 읽을 때 같이 읽혀요.** 1.25에서 `settings.json`의 수정 시각만 바꿨더니 3초 안에 프로필이 올라왔어요. 스크립트는 그 파일을 건드리지 않아서, 안 보이면 Windows Terminal을 다시 열어야 해요.
+- **시작 폴더를 적지 않으면 터미널이 띄워진 폴더에서 열려요.** 시작 메뉴에서 띄운 Windows Terminal에서는 그게 `System32`였어요(사용자가 겪음). 그래서 조각에 `"startingDirectory": "%USERPROFILE%"`를 넣어요. `-StartIn`으로 바꾸고, `-StartIn ''`이면 넣지 않아요. VS Code는 열려 있는 폴더에서 터미널을 여는 것이 기본이라 건드리지 않아요.
 - **Windows Terminal이 자기 `settings.json`에 항목을 적어 둬요.** `guid`, `name`, `"source": "qpwsh"`가 든 항목이에요. 조각 파일을 지워도 이 항목은 남는 것을 확인했어요.
 
 ### VS Code는 `settings.json`을 글자로 고침

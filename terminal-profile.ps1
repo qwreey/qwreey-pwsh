@@ -20,12 +20,17 @@
 # this. Windows Terminal takes one program, so its entry names the first of
 # Shells that is installed now: run this again after installing PowerShell 7.
 # VS Code takes the list and picks at every start.
+#
+# Windows Terminal starts a profile that names no folder wherever the terminal
+# itself was started, which from the Start menu is System32: its entry names
+# StartIn. VS Code starts a terminal in the folder that is open, and is left to.
 param(
 	[switch]$Show,
 	[switch]$Remove,
 	[string]$Name = 'qpwsh',
 	[string[]]$Shells = @('pwsh.exe', 'powershell.exe'),
 	[string[]]$Arguments = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-NoExit', '-File'),
+	[string]$StartIn = '%USERPROFILE%',   # the folder Windows Terminal opens the profile in; '' to name none
 	[string]$FragmentRoot = (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments'),
 	[string[]]$VSCodeSettings = @((Join-Path $env:APPDATA 'Code\User\settings.json')),
 	[string]$BackupDir = (Join-Path $PSScriptRoot 'data')
@@ -310,12 +315,17 @@ function Get-FragmentText {
 	$quotedPath = '"' + (Get-PortablePath $profilePath '%USERPROFILE%') + '"'
 	$commandLine = (@($shell) + $Arguments + $quotedPath) -join ' '
 
+	$members = @(
+		'"name": ' + (ConvertTo-JsonText $Name)
+		'"commandline": ' + (ConvertTo-JsonText $commandLine)
+	)
+	if ($StartIn) { $members += '"startingDirectory": ' + (ConvertTo-JsonText $StartIn) }
+
 	$lines = @(
 		'{'
 		"`t" + '"profiles": ['
 		"`t`t" + '{'
-		"`t`t`t" + '"name": ' + (ConvertTo-JsonText $Name) + ','
-		"`t`t`t" + '"commandline": ' + (ConvertTo-JsonText $commandLine)
+		"`t`t`t" + ($members -join (",`n`t`t`t"))
 		"`t`t" + '}'
 		"`t" + ']'
 		'}'

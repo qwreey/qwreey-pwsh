@@ -78,6 +78,7 @@ quietline-fish의 기본 설정(`conf.d/00-qtm_conf_default.fish`)을 기준으�
 | `find`, `ssh`가 Windows 것으로 남음 | headless | 정상 | 정상 |
 | 전역 변수 누출 | headless | `$QwreeyPwsh` 하나 | 같음 (carapace가 넣는 것은 별도) |
 | 터미널 목록에 올리기: 지어낸 `settings.json` 열한 가지에 넣기, 다시 넣기, 빼기. 다른 멤버가 있던 다섯 가지(한 줄, 주석과 끝 쉼표와 CRLF와 BOM, 탭과 다른 프로필, 줄 끝 주석, `{}`)는 빼면 넣기 전과 바이트까지 같음. JSON이 아닌 글과 UTF-8이 아닌 파일은 오류를 내고 그대로 둠 | `tests\terminal-profile.ps1` | 정상 | 정상 |
+| `qpwsh` 프로필이 홈 폴더에서 열림. 시작 폴더를 적기 전에는 Windows Terminal을 띄운 폴더에서 열렸음 | 실제 Windows Terminal에서 조각을 고치기 전후로 창을 열어 프롬프트의 폴더를 봄 | 시험 안 함 | 정상 |
 | Windows Terminal 1.25가 조각 파일을 읽어 `qpwsh`를 자기 프로필 목록에 올림 | 실제 Windows Terminal의 `settings.json`에 항목이 생기는 것으로 확인 | 정상 | 상태 보기만 |
 
 
