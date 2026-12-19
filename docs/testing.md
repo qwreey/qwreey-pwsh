@@ -64,7 +64,7 @@ PSReadLine의 동작(Tab 메뉴, 다시 그리기, 결과 줄)은 함수 호출�
 | `basic` | 저장소로 이동, 실패하는 git 명령, 없는 명령, 빈 Enter, 2초 대기, `git sw` Tab, 공백 Tab | git 표시, `err! 1`, `err! (Command not found)`, 빈 Enter 뒤 결과 줄 없음, `2s taken`, `git switch`로 완성되고 브랜치 메뉴가 뜸 |
 | `menu` | `git ` Tab, ↓ | 명령 목록이 설명과 함께 뜨고 첫 항목이 입력 줄에 들어감 |
 | `menu-prefix` | `git s` Tab, ↓ | `s`로 시작하는 명령만 뜸 |
-| `pager` | `git add --` Tab, ↓ 세 번 | 옵션마다 설명이 옆에 붙고, 세 번째 옵션이 입력 줄에 들어감 |
+| `pager` | `git add --` Tab, ↓ 세 번 | 옵션마다 설명이 옆에 붙고, 세 번째 옵션이 입력 줄에 들어감. 그 옵션의 설명이 `rows …` 줄 아래에도 나옴 |
 | `pager-scroll` | `git commit --` Tab, ↓ 스무 번 | 목록이 밀려 올라가고 맨 아래가 `rows 5 to 20 of N` |
 | `pager-escape` | `git add --` Tab, ↓ 두 번, Esc, `d`, Tab | Esc 뒤 `git add --`로 돌아오고 목록이 지워짐. 이어서 `--dry-run`으로 완성됨 |
 | `pager-type` | `git ` Tab, `s`, `t`, Tab 두 번, Enter | 글자를 칠 때마다 목록이 줄어듦. Enter 뒤 두 번째 후보가 입력 줄에 남고 실행되지는 않음 (5.1은 `git status`, carapace는 `git stash`) |

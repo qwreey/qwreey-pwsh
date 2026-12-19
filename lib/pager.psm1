@@ -5,12 +5,13 @@
 #   --dry-run        (dry run)
 #   --edit           (edit current diff and apply)
 #   rows 1 to 12 of 23
-#   the description of the selected candidate in full, when its column cut it
+#   the description of the selected candidate in full
 #
 # Every candidate has its description beside it, the list scrolls when it is
 # taller than the window, and what is selected is written into the line as you
-# move. A description too long for its column is cut there and shown whole
-# under the list while its candidate is selected. PSReadLine's own menu
+# move. A description too long for its column is cut there, and the one of
+# the selected candidate is shown whole under the list: always in the same
+# place, so the eye can stay there while Tab goes through the candidates. PSReadLine's own menu
 # (MenuComplete, still on Ctrl+Space) can do none of the three: it shows one
 # description at a time and turns a list that does not fit into a plain dump.
 #
@@ -29,7 +30,8 @@ $script:ReadLine = $null   # PSReadLine's entry points; it may load after this m
 
 $script:Config = @{
 	MaxRows = 16   # rows shown at once; the rest scroll
-	MaxDetailRows = 3   # lines under the list for a description shown in full
+	MaxDetailRows = 3   # lines under the list for the selected description in full
+	DetailAlways = $true   # show it there even when its column has it whole; $false for the cut ones only
 	MaxWidth = 0   # cells the list may take; 0 for the whole window
 	ResizePollMs = 100   # how often, while waiting for a key, the window is checked for a new size; 0 for never
 
@@ -402,8 +404,9 @@ function Get-QpInputRows {
 # cells: a description cut to a few words explains nothing, and a list that
 # is longer for it scrolls. Without descriptions, as many columns as fit.
 #
-# Descriptions that do not fit their column get lines under the list, as many
-# as the longest of them needs, to be shown in full when selected.
+# The selected description gets lines under the list, as many as the longest
+# description needs, to be shown in full. With DetailAlways off there are
+# none unless a description is cut in its column.
 function New-QpLayout($Items, [int]$MaxVisible) {
 	$cfg = $script:Config
 
@@ -440,9 +443,9 @@ function New-QpLayout($Items, [int]$MaxVisible) {
 	if ($columns -gt $Items.Count) { $columns = $Items.Count }
 	$rows = [int][Math]::Ceiling($Items.Count / $columns)
 
-	# Reserve lines under the list for descriptions cut in their column
+	# Reserve lines under the list for the selected description
 	$detail = 0
-	if ($descW -gt 0 -and $maxDesc -gt $descW - 2) {
+	if ($descW -gt 0 -and ($cfg.DetailAlways -or $maxDesc -gt $descW - 2)) {
 		$detail = [int][Math]::Max(1, [Math]::Min($cfg.MaxDetailRows, [Math]::Ceiling($maxDesc / [Math]::Max(1, $width - 8))))
 		if ($MaxVisible - $detail -lt 4) { $detail = [Math]::Max(0, [Math]::Min($detail, $MaxVisible - 4)) }
 	}
@@ -565,8 +568,9 @@ function Show-QpPage($Items, $Layout, [int]$Selected, [int]$Scroll) {
 	}
 
 	# Show the selected description in full
-	if ($Layout.Detail -gt 0 -and $Selected -ge 0 -and $Items[$Selected].DescW -gt $Layout.DescWidth) {
-		# The selected description did not fit beside its name: here it is whole.
+	$shown = $Layout.Detail -gt 0 -and $Selected -ge 0 -and $Items[$Selected].Desc
+	if ($shown -and -not $script:Config.DetailAlways) { $shown = $Items[$Selected].DescW -gt $Layout.DescWidth }
+	if ($shown) {
 		$color = Get-QpColor $script:Config.ColorDescription $false
 		foreach ($text in (Split-QpText $Items[$Selected].Desc $Layout.Width $Layout.Detail)) {
 			[Console]::SetCursorPosition(0, $next)
