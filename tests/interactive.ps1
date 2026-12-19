@@ -21,6 +21,23 @@ public static class KeyFeeder {
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
 	static extern bool WriteConsoleInputW(IntPtr h, INPUT_RECORD[] buf, uint len, out uint written);
 	[DllImport("user32.dll")] static extern short VkKeyScanW(char ch);
+	[StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+	[DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+	[DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint which);
+	[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT rect);
+	[DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int width, int height, uint flags);
+
+	// Makes the window this console is shown in so many percent as wide and
+	// as high as it is. In Windows Terminal the console has a hidden window
+	// of its own, owned by the one that is seen.
+	static void Resize(int widthPercent, int heightPercent) {
+		IntPtr window = GetAncestor(GetConsoleWindow(), 3);
+		RECT rect;
+		if (!GetWindowRect(window, out rect)) return;
+		int width = (rect.Right - rect.Left) * widthPercent / 100;
+		int height = (rect.Bottom - rect.Top) * heightPercent / 100;
+		SetWindowPos(window, IntPtr.Zero, 0, 0, width, height, 0x16);
+	}
 
 	static void Key(ushort vk, char ch, uint state) {
 		var recs = new INPUT_RECORD[2];
@@ -37,6 +54,8 @@ public static class KeyFeeder {
 	}
 	static void Step(string step) {
 		if (step.StartsWith("{WAIT:")) { Thread.Sleep(int.Parse(step.Substring(6, step.Length - 7))); return; }
+		if (step.StartsWith("{WIDTH:")) { Resize(int.Parse(step.Substring(7, step.Length - 8)), 100); return; }
+		if (step.StartsWith("{HEIGHT:")) { Resize(100, int.Parse(step.Substring(8, step.Length - 9))); return; }
 		switch (step) {
 			case "{ENTER}": Key(0x0D, '\r', 0); return;
 			case "{TAB}":   Key(0x09, '\t', 0); return;
@@ -165,6 +184,18 @@ $steps = switch ($Scenario) {
 		'la', '{ENTER}', '{WAIT:1200}',
 		'Use-QwreeyUnix -Off', '{ENTER}', '{WAIT:800}',
 		'ls lib', '{ENTER}', '{WAIT:1200}'
+	}
+	# The window gets narrower, wider again and then lower, with the list
+	# open. Each time the list has to be laid out for the new size under a
+	# prompt drawn once, with nothing of the old list left over; the Down
+	# after it selects, and Escape leaves no list.
+	'pager-resize' {
+		"cd $Repo", '{ENTER}', '{WAIT:800}',
+		'git ', '{TAB}', '{WAIT:1500}', '{DOWN}', '{WAIT:1500}',
+		'{WIDTH:55}', '{WAIT:3000}', '{DOWN}', '{WAIT:3000}',
+		'{WIDTH:170}', '{WAIT:3000}', '{DOWN}', '{WAIT:3000}',
+		'{HEIGHT:60}', '{WAIT:3000}', '{DOWN}', '{WAIT:3000}',
+		'{ESC}', '{WAIT:1000}'
 	}
 	# Folders and files of this project together; the second Down is on a folder
 	# or a file, written into the line as a path.

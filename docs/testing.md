@@ -69,6 +69,7 @@ PSReadLine의 동작(Tab 메뉴, 다시 그리기, 결과 줄)은 함수 호출�
 | `pager-escape` | `git add --` Tab, ↓ 두 번, Esc, `d`, Tab | Esc 뒤 `git add --`로 돌아오고 목록이 지워짐. 이어서 `--dry-run`으로 완성됨 |
 | `pager-type` | `git ` Tab, `s`, `t`, Tab 두 번, Enter | 글자를 칠 때마다 목록이 줄어듦. Enter 뒤 두 번째 후보가 입력 줄에 남고 실행되지는 않음 (5.1은 `git status`, carapace는 `git stash`) |
 | `pager-bottom` | 60줄 출력, 실패하는 명령, `git add --` Tab, ↓ 두 번 | 화면 맨 아래에서 목록이 열려도 `err! 1`과 프롬프트가 한 번만, 온전히 남음 |
+| `pager-resize` | `git ` Tab, ↓, 창 폭을 지금의 55%로, ↓, 폭을 지금의 170%로, ↓, 높이를 지금의 60%로, ↓, Esc | 크기가 바뀔 때마다 목록이 새 크기에 맞게 다시 그려짐. 좁을 때는 설명이 `…`으로 잘리고, 접힌 줄이나 옛 목록이 남지 않음. 프롬프트가 한 번만 보임. Esc 뒤에 `git `만 남음 |
 | `pager-detail` | 목록 폭을 70칸으로 줄이고 `git add --` Tab, ↓ 다섯 번 | 설명들이 `…`으로 잘리고, 다섯 번째 후보의 설명 전체가 `rows …` 줄 아래에 나옴 |
 | `unix` | `ls`, `ll lib\*.ps1`, `git log \| head -2`, `\ls -d docs`, `winget list \| grep -i clip` | `ls`가 여러 열로, `ll`이 세 파일을 따옴표 없이, 커밋 한 줄, `docs`, Clipchamp 한 줄. 프롬프트를 여러 번 거친 뒤에도 `grep`이 동작함 |
 | `unix-names` | `sh`를 도구 함수에 연결해 그냥, 파이프 입력과 함께, 다음 명령으로 넘기며, 변수에 담으며 실행. 이어서 `grep` 성공과 실패, `ls nosuchfile`, `la`, `Use-QwreeyUnix -Off`, `ls lib` | 차례로 `SEES-A-TERMINAL`, `IS TOLD: --color=always`, `--color=auto`, `--color=auto`. 실패한 `grep`과 `ls`에 `err! 1`, `err! 2`. `la`가 eza의 목록으로, 끈 뒤의 `ls`가 PowerShell의 표로 나옴 |
@@ -83,11 +84,12 @@ PSReadLine의 동작(Tab 메뉴, 다시 그리기, 결과 줄)은 함수 호출�
 - 진짜 콘솔 창이 필요해요. 출력을 파이프로 받으면 동작하지 않아요.
 - 다른 창을 보고 있어도 돼요. 포커스가 아니라 콘솔 입력 버퍼에 직접 써요.
 - 키 이벤트를 만드는 데 C# 코드를 컴파일하므로 시작이 1~2초 느려요.
+- `pager-resize`는 창 크기를 실제로 바꿔요. 확인할 때는 `wt -w new --size 110,32 pwsh -NoProfile -ExecutionPolicy Bypass -NoExit -File <이 폴더>\tests\interactive.ps1 -Scenario pager-resize`로 새 Windows Terminal 창을 띄워 돌렸어요. 최대화된 창에서는 돌려 보지 않았어요.
 - carapace는 완성한 단어 뒤에 공백을 직접 붙여요. `basic`의 마지막 단계에서 공백이 두 칸이 되는 것은 정상이에요.
 
 ### 시나리오 추가
 
-`interactive.ps1` 아래쪽 `switch`에 추가해요. 문자열은 그대로 입력되고, 특수 키는 `{ENTER}`, `{TAB}`, `{ESC}`, `{UP}`, `{DOWN}`, `{RIGHT}`, `{CTRL+RIGHT}`, 대기는 `{WAIT:밀리초}`예요.
+`interactive.ps1` 아래쪽 `switch`에 추가해요. 문자열은 그대로 입력되고, 특수 키는 `{ENTER}`, `{TAB}`, `{ESC}`, `{UP}`, `{DOWN}`, `{RIGHT}`, `{CTRL+RIGHT}`, 대기는 `{WAIT:밀리초}`예요. `{WIDTH:퍼센트}`와 `{HEIGHT:퍼센트}`는 창의 폭과 높이를 지금의 몇 퍼센트로 바꿔요.
 
 
 ## ASCII 검사
@@ -126,4 +128,4 @@ Claude 데스크톱 앱의 도구(Bash, PowerShell)로 실행한 프로세스는
 
 - 자동으로 합격과 불합격을 판정하는 단계가 없어요. 출력을 사람이 읽어요.
 - 색이 맞는지는 확인하지 않아요.
-- 완성 목록에서 창 크기 변경, 여러 줄 입력, 한글 파일 이름을 다루는 시나리오가 없어요.
+- 완성 목록에서 여러 줄 입력, 한글 파일 이름을 다루는 시나리오가 없어요.

@@ -31,6 +31,7 @@ $script:Config = @{
 	MaxRows = 16   # rows shown at once; the rest scroll
 	MaxDetailRows = 3   # lines under the list for a description shown in full
 	MaxWidth = 0   # cells the list may take; 0 for the whole window
+	ResizePollMs = 100   # how often, while waiting for a key, the window is checked for a new size; 0 for never
 
 	# Colors, as RRGGBB. A candidate that brings its own color keeps it.
 	ColorText         = 'D0D0D0'
@@ -376,8 +377,8 @@ function Set-QpText([int]$Index, [int]$Length, [string]$Text) {
 	$script:ReadLine::SetCursorPosition($Index + $Text.Length)
 }
 
-# The screen rows the input starts and ends on, and where its cursor is.
-# The rows are found by sending the cursor to both ends of the input.
+# The screen rows the input starts and ends on, where its cursor is in the
+# text and on which row. The rows are found by sending the cursor there.
 function Get-QpInputRows {
 	$line = $null
 	$cursor = $null
@@ -388,8 +389,9 @@ function Get-QpInputRows {
 	$script:ReadLine::SetCursorPosition($line.Length)
 	$bottom = [Console]::CursorTop
 	$script:ReadLine::SetCursorPosition($cursor)
+	$cursorRow = [Console]::CursorTop
 
-	return @{ Top = $top; Bottom = $bottom; Cursor = $cursor }
+	return @{ Top = $top; Bottom = $bottom; Cursor = $cursor; CursorRow = $cursorRow }
 }
 
 # The grid for a list of items: columns, rows, rows shown, and every cell drawn.
@@ -482,6 +484,27 @@ function New-QpLayout($Items, [int]$MaxVisible) {
 
 $script:PageBottom = $null   # last screen row taken for the pager, while it is open
 $script:ExtraLines = 0   # ExtraPromptLineCount of PSReadLine, read when the pager opens
+$script:PromptWidths = @()   # cells taken on each row of the prompt above the input, read when a page is drawn
+
+# The cells taken on each row of the prompt above the input, or nothing when
+# the screen cannot be read. Blank cells at the end of a row are not counted.
+function Get-QpPromptWidths([int]$InputTop) {
+	$widths = @()
+	$first = $InputTop - $script:ExtraLines
+	if ($script:ExtraLines -le 0 -or $first -lt 0) { return ,$widths }
+
+	try {
+		$last = [Console]::BufferWidth - 1
+		$rect = New-Object System.Management.Automation.Host.Rectangle 0, $first, $last, ($InputTop - 1)
+		$cells = $Host.UI.RawUI.GetBufferContents($rect)
+		for ($row = 0; $row -lt $script:ExtraLines; $row++) {
+			$used = $last + 1
+			while ($used -gt 0 -and $cells.GetValue($row, $used - 1).Character -eq ' ') { $used-- }
+			$widths += $used
+		}
+	} catch { $widths = @() }
+	return ,$widths
+}
 
 # The room the pager can have: the window, less the prompt and the input.
 function Get-QpRoom {
@@ -559,6 +582,7 @@ function Show-QpPage($Items, $Layout, [int]$Selected, [int]$Scroll) {
 	}
 
 	$script:ReadLine::SetCursorPosition($inputRows.Cursor)
+	$script:PromptWidths = Get-QpPromptWidths $inputRows.Top
 	[Console]::CursorVisible = $true
 }
 
@@ -572,6 +596,65 @@ function Clear-QpPage {
 	}
 	$script:PageBottom = $null
 	$script:ReadLine::SetCursorPosition($inputRows.Cursor)
+}
+
+# Finds the prompt again in a window that got another size, blanks it and
+# everything under it, draws it and the input for that size and gives up the
+# rows the pager took.
+#
+# A terminal folds the lines that do not fit a narrower window and moves what
+# is under them: the rows drawn are no longer the rows remembered, here or in
+# PSReadLine, which goes on drawing where the input was. What the terminal
+# does carry along is the cursor, and it was left in the input. The prompt
+# starts as many rows above it as its lines take now that they are folded.
+function Reset-QpPage {
+	$cursorTop = [Console]::CursorTop
+	$width = 0
+	try { $width = [Console]::BufferWidth } catch { }
+	[Console]::CursorVisible = $false
+
+	# Count the rows of the prompt above the input
+	$above = $script:ExtraLines
+	if ($width -gt 0 -and $script:PromptWidths.Count -eq $script:ExtraLines) {
+		$above = 0
+		foreach ($used in $script:PromptWidths) { $above += [Math]::Max(1, [int][Math]::Ceiling($used / $width)) }
+	}
+
+	# Blank everything from there on and draw the prompt, taking the cursor to
+	# be on the first row of the input. When it is on a later one the prompt
+	# starts that much higher: begun too low it is begun again, begun too high
+	# it would be over the lines before it.
+	$promptTop = [Math]::Max(0, $cursorTop - $above)
+	foreach ($pass in 1, 2) {
+		[Console]::SetCursorPosition(0, $promptTop)
+		[Console]::Write("$ESC[J")
+		$script:ReadLine::InvokePrompt($null, $promptTop)
+
+		$inputRows = Get-QpInputRows
+		$later = $inputRows.CursorRow - $inputRows.Top
+		if ($later -eq 0 -or $promptTop -eq 0) { break }
+		$promptTop = [Math]::Max(0, $promptTop - $later)
+	}
+
+	$script:PageBottom = $null
+	[Console]::CursorVisible = $true
+}
+
+# The size of the window, as one value to compare.
+function Get-QpWindowSize {
+	try { return "$([Console]::WindowWidth)x$([Console]::WindowHeight)" } catch { return '' }
+}
+
+# The next key, or $null as soon as the window is not of the size given.
+function Read-QpKey([string]$Size) {
+	$pause = [int]$script:Config.ResizePollMs
+	if ($pause -le 0) { return [Console]::ReadKey($true) }
+
+	while ($true) {
+		if ((Get-QpWindowSize) -ne $Size) { return $null }
+		if ([Console]::KeyAvailable) { return [Console]::ReadKey($true) }
+		[Threading.Thread]::Sleep($pause)
+	}
 }
 
 # Completes the word at the cursor, running the list until a key closes it.
@@ -601,6 +684,7 @@ function Invoke-QpPager {
 	$scroll = 0
 	$layout = $null
 	$accept = $false
+	$size = Get-QpWindowSize
 	$script:ExtraLines = 0
 	try { $script:ExtraLines = (Get-PSReadLineOption).ExtraPromptLineCount } catch { }
 
@@ -616,7 +700,15 @@ function Invoke-QpPager {
 			}
 			Show-QpPage $items $layout $selected $scroll
 
-			$key = [Console]::ReadKey($true)
+			$key = Read-QpKey $size
+			if (-not $key) {
+				# The window has another size: lay the list out again for it
+				$size = Get-QpWindowSize
+				Reset-QpPage
+				$scroll = 0
+				$layout = $null
+				continue
+			}
 			$shift = [bool]($key.Modifiers -band [ConsoleModifiers]::Shift)
 			$control = [bool]($key.Modifiers -band ([ConsoleModifiers]::Control -bor [ConsoleModifiers]::Alt))
 			$count = $items.Count
