@@ -17,7 +17,7 @@ Windows용 PowerShell 환경을 폴더 하나로 제공합니다. 프롬프트(`
 
 ## 항상 지킬 것
 
-- **폴더 밖에 아무것도 두지 않음.** 모듈 설치, 사용자 프로필 수정, 실행 파일 다운로드를 하지 않습니다. 기록과 캐시는 `data/`에 둡니다. 예외는 `terminal-profile.ps1` 하나입니다: 사용자가 직접 돌릴 때만 터미널 목록에 항목을 올리고, `-Remove`로 뺍니다.
+- **폴더 밖에 아무것도 두지 않음.** 모듈 설치, 사용자 프로필 수정, 실행 파일 다운로드를 하지 않습니다. 기록과 캐시는 `data/`에 둡니다. 예외는 `terminal-profile.ps1` 하나입니다: 사용자가 직접 돌릴 때만 터미널 목록에 항목을 올리고, `-Remove`로 뺍니다. `update.ps1`은 그것을 `-Refresh`로 불러 이미 올라가 있는 항목만 새로 쓰고, 없는 항목을 올리지 않습니다.
 - **도구는 감지만 함.** mise, carapace, git, eza가 있으면 연결하고 없으면 조용히 건너뜁니다. carapace는 PowerShell 7에서만 연결합니다.
 - **`quietline-pwsh/`는 별도 저장소.** `qwreey/quietline-pwsh`가 서브모듈로 들어와 있습니다. 그 안의 규칙은 [quietline-pwsh/CLAUDE.md](quietline-pwsh/CLAUDE.md)에 있습니다. 그 안을 고쳤으면 그 저장소에서 먼저 커밋하고, 이 저장소에서는 서브모듈이 가리키는 커밋을 올립니다.
 - **나머지 규칙은 `.claude/rules/`에.** `publishing.md`(커밋과 올리기: 프로젝트 이름 금지, push 순서, 기록 다시 쓰기)는 늘 실리고, `powershell-code.md`(스크립트: ASCII, 5.1 호환, 코드 모양)와 `docs-voice.md`(README와 `docs/`의 어조)는 해당 파일을 만질 때 실립니다.
@@ -44,6 +44,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tests\headless.ps1
 profile.ps1                 진입점
 shell.cmd                   단독 창 런처
 terminal-profile.ps1        터미널 목록에 올리기 (Windows Terminal 조각 파일, VS Code settings.json)
+update.ps1                  새 버전 받기 (git pull, 그다음 올려 둔 터미널 프로필을 새로 씀)
 lib/readline.ps1            줄 편집 (PSReadLine 설정)
 lib/pager.psm1              Tab 완성 목록 (설명 표시, 스크롤)
 lib/unix.ps1                유닉스 명령 연결 (Git의 도구, ls/ll/la, grep 색, cat/rm, \명령, Use-QwreeyUnix)

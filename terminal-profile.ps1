@@ -1,6 +1,7 @@
 # Puts this shell on the profile lists of Windows Terminal and VS Code, and
 # takes it off again. The one script here that writes outside the folder -
-# and only when it is run; profile.ps1 never does.
+# and only when it is run; profile.ps1 never does. update.ps1 runs it with
+# -Refresh, which changes only what was put on a list before.
 #
 # why not ConvertFrom-Json: Windows PowerShell 5.1 rejects the comments VS Code
 # allows in settings.json, and writing back through ConvertTo-Json would drop
@@ -9,6 +10,7 @@
 #   .\terminal-profile.ps1            # add to each of the two that is installed
 #   .\terminal-profile.ps1 -Show      # say where it is now, change nothing
 #   .\terminal-profile.ps1 -Remove    # take it off both
+#   .\terminal-profile.ps1 -Refresh   # rewrite the entries that are on a list, add none
 #
 #   Windows Terminal   gets a file of its own, Fragments\<Name>\<Name>.json. Its
 #                      settings.json is not touched.
@@ -24,9 +26,17 @@
 # Windows Terminal starts a profile that names no folder wherever the terminal
 # itself was started, which from the Start menu is System32: its entry names
 # StartIn. VS Code starts a terminal in the folder that is open, and is left to.
+#
+# -Refresh is for after an update of this folder: an entry that is not as this
+# version would write it is written anew, so what was changed in it by hand or
+# with -Shells and -Arguments goes; only the folder it names is kept. The entry
+# as it was is copied to data\ first. A settings.json that cannot be read is
+# left alone. Only the default Name and VSCodeSettings are looked at, unless
+# they are given.
 param(
 	[switch]$Show,
 	[switch]$Remove,
+	[switch]$Refresh,
 	[string]$Name = 'qpwsh',
 	[string[]]$Shells = @('pwsh.exe', 'powershell.exe'),
 	[string[]]$Arguments = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-NoExit', '-File'),
@@ -44,6 +54,18 @@ $fragmentPath = Join-Path (Join-Path $FragmentRoot $Name) ($Name + '.json')
 # A fragment folder named on the command line is taken as an installed terminal
 $terminalInstalled = $PSBoundParameters.ContainsKey('FragmentRoot') -or
 	[bool](Get-Command wt.exe -CommandType Application -ErrorAction SilentlyContinue)
+if ($Refresh -and $Remove) { throw 'Refresh and Remove do not go together.' }
+
+# A refresh keeps the folder the entry names now, unless one is asked for
+if ($Refresh -and -not $PSBoundParameters.ContainsKey('StartIn') -and [IO.File]::Exists($fragmentPath)) {
+	try {
+		$keptStartIn = ([IO.File]::ReadAllText($fragmentPath) | ConvertFrom-Json).profiles[0].startingDirectory
+		if ($keptStartIn) { $StartIn = $keptStartIn }
+	} catch {
+		# An entry that cannot be read is written anew with the default
+		$keptStartIn = $null
+	}
+}
 
 # $Path with the home folder written as $HomeText where it lies under it, so
 # the entry reads the same on every machine that keeps the folder in one place.
@@ -422,6 +444,13 @@ function Update-Terminal([string]$State) {
 		return
 	}
 	if ($State -ne 'off' -and $State -ne 'stale') { return }
+	if ($Refresh -and $State -ne 'stale') { return }
+	if ($State -eq 'stale') {
+		# Kept, as the entry may hold what somebody put in by hand
+		[void][IO.Directory]::CreateDirectory($BackupDir)
+		$backupName = 'terminal-fragment-{0:yyyyMMdd-HHmmss}.json' -f (Get-Date)
+		[IO.File]::Copy($fragmentPath, (Join-Path $BackupDir $backupName), $true)
+	}
 	[void][IO.Directory]::CreateDirectory((Split-Path $fragmentPath))
 	[IO.File]::WriteAllText($fragmentPath, (Get-FragmentText), (New-Object Text.UTF8Encoding $false))
 }
@@ -432,6 +461,7 @@ function Update-Settings([string]$Path, [string]$State) {
 	$wanted = 'on'
 	if ($Remove) { $wanted = 'off' }
 	if ($State -eq 'absent' -or $State -eq $wanted) { return }
+	if ($Refresh -and $State -ne 'stale') { return }
 
 	$file = Read-TextFile $Path
 	try {
@@ -462,6 +492,7 @@ function Format-State([string]$What, [string]$State, [string]$Path) {
 		off    = 'off'
 		on     = 'on'
 		stale  = 'on, but not as this script would write it now: run it again'
+		unread = 'could not be read, left as it is'
 	}
 	$line = '{0,-17}: {1}' -f $What, $words[$State]
 	if ($State -eq 'on' -or $State -eq 'stale') { $line += "  ($Path)" }
@@ -474,8 +505,13 @@ foreach ($path in $VSCodeSettings) { $targets += @{ What = 'VS Code'; Path = $pa
 # Change, then report by reading everything back
 $failed = @()
 foreach ($target in $targets) {
-	if ($target.Settings) { $state = Get-SettingsState $target.Path } else { $state = Get-TerminalState }
-	if (-not $Show) {
+	if (-not $target.Settings) { $state = Get-TerminalState }
+	elseif (-not $Refresh) { $state = Get-SettingsState $target.Path }
+	else {
+		# A refresh comes with an update: a file nobody asked to change does not stop it
+		try { $state = Get-SettingsState $target.Path } catch { $state = 'unread' }
+	}
+	if (-not $Show -and $state -ne 'unread') {
 		if ($target.Settings) {
 			Update-Settings $target.Path $state
 			$state = Get-SettingsState $target.Path
@@ -483,7 +519,8 @@ foreach ($target in $targets) {
 			Update-Terminal $state
 			$state = Get-TerminalState
 		}
-		$reached = $state -eq 'absent' -or ($Remove -and $state -eq 'off') -or (-not $Remove -and $state -eq 'on')
+		$reached = $state -eq 'absent' -or ($Remove -and $state -eq 'off') -or (-not $Remove -and $state -eq 'on') -or
+			($Refresh -and $state -eq 'off')
 		if (-not $reached) { $failed += $target.What }
 	}
 	Format-State $target.What $state $target.Path

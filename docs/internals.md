@@ -278,6 +278,16 @@ carapace는 자기가 모르는 명령의 완성을 YAML 파일(스펙)로 받�
 
 `terminal-profile.ps1`이 해요. `profile.ps1`과 달리 폴더 밖에 쓰는 유일한 스크립트이고, 직접 돌릴 때만 써요.
 
+올린 항목은 폴더 밖에 있어서 `git pull`로는 바뀌지 않아요. 스크립트가 쓰는 내용이 바뀐 버전을 받아도 옛 항목이 그대로 남아요(시작 폴더를 넣은 버전을 받은 PC에서 여전히 `System32`에서 열림, 사용자가 겪음). 그래서 `update.ps1`이 pull 뒤에 `terminal-profile.ps1 -Refresh`를 불러요.
+
+- **`-Refresh`는 올라가 있는 항목만 새로 써요.** 지금 쓸 내용과 다른 항목(`-Show`가 다시 돌리라고 알리는 상태)만 고치고, 없는 항목은 올리지 않아요.
+- **다르기만 하면 새로 써요.** 옛 버전이 쓴 것인지 사람이 고친 것인지 구별하지 못해요. 그래서 손으로 넣은 것(색 구성표, 아이콘 등)과 `-Shells`, `-Arguments`로 바꿔 올린 것은 기본 내용으로 돌아가요. 고치기 전의 조각 파일과 `settings.json`은 `data/`에 복사해 둬요.
+- **읽지 못하는 `settings.json`은 그대로 둬요.** JSON이 아니거나 UTF-8이 아닌 파일이에요. 직접 올릴 때는 오류로 멈추지만, 새 버전을 받는 중에는 누가 고치라고 한 파일이 아니라서 한 줄 알리고 넘어가요.
+- **돌린 폴더를 가리키게 돼요.** 항목에는 `profile.ps1`의 경로가 들어가서, 이 폴더를 두 군데에 받아 뒀다면 마지막으로 `update.ps1`을 돌린 쪽으로 바뀌어요.
+- **고른 시작 폴더는 남겨요.** 조각 파일에 `startingDirectory`가 있으면 그 값을 그대로 써요. 없으면 기본값을 넣어요. 그래서 `-StartIn ''`으로 일부러 뺀 것은 구별하지 못하고 기본값이 들어가요.
+- **기본 이름과 기본 위치만 봐요.** `-Name`이나 `-VSCodeSettings`를 바꿔 올린 항목은 `update.ps1`이 찾지 못해요. 그때는 같은 값을 붙여 `terminal-profile.ps1`을 다시 돌려요.
+- **pull이 실패하면 거기서 멈춰요.** 추적되는 파일을 고쳐 둔 것이 새 버전과 겹치면 git이 멈추고, 프로필은 건드리지 않아요.
+
 ### Windows Terminal은 조각 파일로
 
 `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\qpwsh\qpwsh.json`을 둬요. Windows Terminal이 이 파일을 읽어 프로필을 만들기 때문에 사용자의 `settings.json`은 고치지 않아요.

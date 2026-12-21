@@ -39,6 +39,17 @@ git -C "$HOME\.config\qwreey-pwsh" submodule update --init
 나중에 새 버전을 받을 때는 이렇게 해요.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File "$HOME\.config\qwreey-pwsh\update.ps1"
+```
+
+프롬프트까지 새 버전으로 받고, 터미널 목록에 올려 둔 `qpwsh` 프로필이 있으면 새 버전에 맞게 다시 써요. 끝나면 셸을 새로 열어요.
+
+- **올린 적이 없으면**: 프로필은 건드리지 않아요.
+- **프로필을 손으로 고쳐 뒀으면**: 고친 것은 사라지고 새 버전의 내용이 돼요. `-StartIn`으로 고른 폴더만 남아요. 고치기 전의 항목은 이 폴더의 `data/`에 복사해 둬요.
+
+`update.ps1`이 없는 예전 버전이라면 아래 명령으로 먼저 한 번 받아요. 그러면 `update.ps1`이 생기고, 그다음에 위 명령을 한 번 돌리면 프로필까지 맞춰져요.
+
+```powershell
 git -C "$HOME\.config\qwreey-pwsh" pull --recurse-submodules
 ```
 
@@ -80,7 +91,7 @@ eza의 아이콘은 Nerd Font(아이콘 글자가 들어 있는 글꼴)로 그�
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File "$HOME\.config\qwreey-pwsh\terminal-profile.ps1"
 ```
 
-- **Windows Terminal**: 탭 줄의 `∨` 메뉴에 `qpwsh`가 생겨요. 안 보이면 Windows Terminal을 닫았다 열어요. 프로필은 올릴 때 깔려 있던 PowerShell로, 홈 폴더에서 열려요. PowerShell 7을 나중에 깔았다면 이 명령을 한 번 더 실행해요. 다른 폴더에서 열고 싶으면 `-StartIn <폴더>`를 붙여요.
+- **Windows Terminal**: 탭 줄의 `∨` 메뉴에 `qpwsh`가 생겨요. 안 보이면 Windows Terminal을 닫았다 열어요. 프로필은 올릴 때 깔려 있던 PowerShell로, 홈 폴더에서 열려요. PowerShell 7을 나중에 깔았다면 이 명령을 한 번 더 실행해요. 다른 폴더에서 열고 싶으면 `-StartIn <폴더>`를 붙여요. 고른 폴더는 새 버전을 받을 때도 그대로 남아요.
 - **VS Code**: 터미널 패널의 `+` 옆 `∨` 메뉴에 생겨요. `settings.json`에 항목 하나를 넣고 나머지는 그대로 둬요. 고치기 전의 파일은 이 폴더의 `data/`에 복사해 둬요. Insiders처럼 설정 파일이 다른 곳에 있으면 끝에 `-VSCodeSettings <settings.json 경로>`를 붙여요.
 - **기본으로 쓰려면**: Windows Terminal은 설정의 "시작"에서 기본 프로필로 고르고, VS Code는 명령 팔레트의 `Terminal: Select Default Profile`에서 골라요.
 - **상태 보기와 빼기**: 같은 명령 끝에 `-Show`를 붙이면 지금 상태만 보여 주고, `-Remove`를 붙이면 양쪽에서 빼요.
@@ -246,6 +257,7 @@ Add-QuietlinePrompt git
 profile.ps1                 진입점
 shell.cmd                   창 하나로 여는 런처
 terminal-profile.ps1        Windows Terminal과 VS Code의 터미널 목록에 올리기, 빼기
+update.ps1                  새 버전 받기 (올려 둔 터미널 프로필도 새로 씀)
 lib/readline.ps1            줄 편집 (PSReadLine 설정)
 lib/pager.psm1              Tab 완성 목록
 lib/unix.ps1                유닉스 명령 연결 (Git의 도구, ls/ll/la, grep 색, cat/rm, \명령)

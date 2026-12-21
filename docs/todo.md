@@ -33,6 +33,8 @@
 - [ ] **프롬프트의 구현 노트를 quietline-pwsh 저장소로 옮길지 결정.** 지금은 이 저장소의 [internals.md](internals.md)에 있어요. quietline-pwsh에는 README만 있어요.
 - [x] **라이선스 파일.** 사용자가 MIT로 정했어요. 두 저장소 모두 `LICENSE`를 넣었어요. 글은 qwreey-harness의 qwreey-license 플러그인으로 GitHub의 정본을 받아 채웠고, 정본과 대조했어요. 저작권자 표기는 qwreey-harness와 같은 `qwreey`예요. (2026-12-18)
 - [ ] **온보딩 문서 갱신.** 지금 문서는 독자가 PowerShell, 명령 프롬프트, Git Bash를 번갈아 열어요. qwreey-pwsh 하나로 통일하고 mintty 붙여넣기 주의사항을 뺄 수 있어요. SSH 키 생성 단계가 PowerShell에서도 그대로 되는지는 확인이 필요해요.
+- [x] **새 버전을 받을 때 올려 둔 터미널 프로필도 새로 씀.** `update.ps1`을 만들었어요. 다른 PC에서 pull만 하면 프로필이 옛 내용으로 남는 일을 사용자가 겪어서예요. (2026-12-21)
+- [ ] **`update.ps1`을 다른 PC에서 실제로 돌려 보기.** 이 PC에서는 임시 저장소로만 봤어요. GitHub에서 받는 것, 서브모듈이 같이 올라오는 것은 사용자가 다른 PC에서 보게 돼요.
 - [x] **Windows Terminal 안내 추가.** 사용자가 요청해서 안내 대신 스크립트(`terminal-profile.ps1`)로 만들었어요. VS Code에도 같이 올려요. (2026-12-18)
 
 

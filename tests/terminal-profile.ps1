@@ -1,6 +1,7 @@
 # Runs terminal-profile.ps1 against settings files made up in a temp folder
 # and says for each whether adding, adding again and removing did what they
-# should. The real Windows Terminal and VS Code are not touched.
+# should, then the same for -Refresh. The real Windows Terminal and VS Code
+# are not touched.
 param(
 	[string]$Root = (Split-Path $PSScriptRoot -Parent),
 	[string]$Work = (Join-Path $env:TEMP 'qwreey-pwsh-terminal-profile')
@@ -174,3 +175,61 @@ foreach ($number in 5, 7) {
 "--- VS Code not installed"
 & $script -VSCodeSettings (Join-Path $Work 'nowhere\Code\User\settings.json') -FragmentRoot (Join-Path $Work 'nowhere\Fragments') -Show |
 	ForEach-Object { "    $_" }
+
+# The folders of one refresh case, the settings file holding $Text.
+function New-RefreshCase([string]$Label, [string]$Text) {
+	$caseDir = Join-Path $Work $Label
+	$settings = Join-Path $caseDir 'Code\User\settings.json'
+	[void](New-Item -ItemType Directory -Force (Split-Path $settings))
+	[IO.File]::WriteAllText($settings, $Text, $utf8)
+	return @{
+		FragmentRoot = Join-Path $caseDir 'Fragments'
+		VSCodeSettings = $settings
+		BackupDir = Join-Path $caseDir 'backup'
+	}
+}
+
+# The folder the fragment of a case names, '(none)' when it names none.
+function Get-StartIn($Run) {
+	$fragment = Join-Path $Run.FragmentRoot 'qpwsh\qpwsh.json'
+	$named = ([IO.File]::ReadAllText($fragment) | ConvertFrom-Json).profiles[0].startingDirectory
+	if ($named) { return $named }
+	return '(none)'
+}
+
+"--- refresh: nothing was put on a list, so nothing is added"
+$run = New-RefreshCase 'refresh-off' "{}`n"
+$before = Read-Bytes $run.VSCodeSettings
+& $script @run -Refresh | ForEach-Object { "    $_" }
+"    no fragment written: $(-not (Test-Path $run.FragmentRoot))"
+"    settings untouched: $(Compare-Bytes $before (Read-Bytes $run.VSCodeSettings))"
+
+"--- refresh: entries as an older version wrote them are written anew"
+$stale = "{`n  `"terminal.integrated.profiles.windows`": {`n    `"qpwsh`": { `"path`": `"powershell.exe`" }`n  }`n}`n"
+$run = New-RefreshCase 'refresh-stale' $stale
+[void](New-Item -ItemType Directory -Force (Join-Path $run.FragmentRoot 'qpwsh'))
+& $script -FragmentRoot $run.FragmentRoot -VSCodeSettings (Join-Path $Work 'nowhere\Code\User\settings.json') -StartIn '' | Out-Null
+"    fragment starts in, before: $(Get-StartIn $run)"
+& $script @run -Show | ForEach-Object { "    before : $_" }
+& $script @run -Refresh | ForEach-Object { "    refresh: $_" }
+"    fragment starts in, after: $(Get-StartIn $run)"
+"    the entries as they were are kept: $(@(Get-ChildItem $run.BackupDir).Name -replace '-\d{8}-\d{6}', '' -join ', ')"
+$refreshed = Read-Bytes $run.VSCodeSettings
+& $script @run -Refresh | Out-Null
+"    refresh again changes nothing: $(Compare-Bytes $refreshed (Read-Bytes $run.VSCodeSettings))"
+
+"--- refresh: a folder chosen with -StartIn is kept"
+$run = New-RefreshCase 'refresh-kept' "{}`n"
+& $script @run -StartIn 'D:\work' -Shells 'powershell.exe' | Out-Null
+& $script @run -Refresh | ForEach-Object { "    refresh: $_" }
+"    fragment starts in, after: $(Get-StartIn $run)"
+
+"--- refresh: a settings file that cannot be read is left alone"
+$run = New-RefreshCase 'refresh-unread' "hello`n"
+$before = Read-Bytes $run.VSCodeSettings
+try { & $script @run -Refresh | ForEach-Object { "    $_" } } catch { "    DIFFERS: $($_.Exception.Message)" }
+"    settings untouched: $(Compare-Bytes $before (Read-Bytes $run.VSCodeSettings))"
+
+"--- refresh with remove"
+try { & $script @run -Refresh -Remove | Out-Null; '    DIFFERS: no error' }
+catch { "    error, as it should: $($_.Exception.Message)" }

@@ -45,8 +45,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\terminal-profile.ps1
 - 뺀 뒤 파일이 넣기 전과 바이트까지 같은지. 그렇게 돌아오지 않는 사례(파일 없음, 두 줄로 적힌 빈 객체, 빈 프로필 목록, 손으로 넣은 옛 항목)는 뺀 뒤의 내용을 찍어요
 - JSON이 아닌 파일과 UTF-8이 아닌 파일에서 오류를 내고 파일을 그대로 두는지
 - 설정 파일 옆에 임시 파일이 남지 않는지
+- `-Refresh`: 올린 적 없으면 아무것도 쓰지 않는지, 옛 버전이 쓴 항목을 새로 쓰고 고치기 전의 것을 백업 폴더에 두는지, `-StartIn`으로 고른 폴더가 남는지, 읽지 못하는 설정 파일을 그대로 두는지
 
 틀린 곳에는 `DIFFERS`가 찍혀요. 5.1과 7 양쪽에서 돌려요.
+
+`update.ps1`에는 시험 스크립트가 없어요. 손으로 볼 때는 임시 폴더에 이 저장소를 두 번 복제해(받는 쪽, 올리는 쪽) 올리는 쪽에 커밋을 얹고, 받는 쪽의 `update.ps1`을 `-ProfileOptions @{ FragmentRoot = <임시 폴더>; VSCodeSettings = <없는 경로> }`로 돌려요. 그러면 실제 터미널 목록을 건드리지 않아요.
 
 실제 Windows Terminal에 올렸을 때는 Windows Terminal의 `settings.json`에 `"source": "qpwsh"` 항목이 생겼는지로 확인해요. Windows Terminal은 설정을 다시 읽을 때 조각 파일도 다시 읽어요.
 
