@@ -18,6 +18,7 @@ Windows에서 쓸 만한 PowerShell 환경을 폴더 하나에 담은 거예요.
 - **프롬프트**: 지금 위치, git 상태, 직전 명령의 실패 여부가 보여요. [quietline-fish](https://github.com/qwreey/quietline-fish)를 옮긴 [quietline-pwsh](https://github.com/qwreey/quietline-pwsh)예요.
 - **자동완성**: `Tab`을 누르면 후보마다 설명이 옆에 붙은 목록이 열려요.
 - **회색 제안**: 예전에 쳤던 명령이 입력 중에 흐리게 떠요. `→`로 받아요.
+- **없는 명령은 빨간색**: 치다가 잠깐 멈추면 명령이 있는지 보고, 없으면 빨갛게 바꿔요. 한 줄에 명령이 여럿이면 하나만 없어도 모두 빨개져요.
 - **유닉스 명령**: `grep`, `sed`, `head`, `ls -la`, `rm -rf` 같은 명령이 그대로 돼요.
 - **mise**: 도구 버전 관리자인 mise를 자동으로 연결해요(`mise activate`).
 
@@ -221,6 +222,9 @@ $pager.ColorDirectory = '698EFF'
 
 # ls: eza 아이콘 끄기
 $QwreeyPwsh.Lister.Args = @('--group-directories-first')
+
+# 없는 명령을 빨갛게 하는 것 끄기
+(Get-QwreeyHighlightConfig).Enabled = $false
 ```
 
 - **완성 목록 설정 전체**: `lib/pager.psm1` 맨 위에 있어요.
@@ -260,6 +264,7 @@ terminal-profile.ps1        Windows Terminal과 VS Code의 터미널 목록에 �
 update.ps1                  새 버전 받기 (올려 둔 터미널 프로필도 새로 씀)
 lib/readline.ps1            줄 편집 (PSReadLine 설정)
 lib/pager.psm1              Tab 완성 목록
+lib/highlight.psm1          없는 명령을 빨간색으로
 lib/unix.ps1                유닉스 명령 연결 (Git의 도구, ls/ll/la, grep 색, cat/rm, \명령)
 lib/completion.ps1          완성 연결 (mise, carapace)
 lib/git-completion.psm1     git 완성 (carapace를 쓰지 않을 때)

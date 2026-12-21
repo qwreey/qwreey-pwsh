@@ -12,7 +12,7 @@ Windows용 PowerShell 환경을 폴더 하나로 제공합니다. 프롬프트(`
 | 다른 셸이나 도구로 바꾸자는 생각이 든다 | [docs/decisions.md](docs/decisions.md): 이미 검토하고 버린 대안과 이유 |
 | 지금 뭐가 되고 뭐가 안 되는지 알고 싶다 | [docs/status.md](docs/status.md): 만든 것, 확인된 것, 측정값 |
 | 다음에 뭘 할지 고른다 | [docs/todo.md](docs/todo.md): 우선순위별 할 일 |
-| 프롬프트, git 정보, 완성 코드, 완성 목록, 유닉스 명령을 고친다 | [docs/internals.md](docs/internals.md): 동작 원리와 실제로 겪은 함정 |
+| 프롬프트, git 정보, 완성 코드, 완성 목록, 유닉스 명령, 없는 명령의 색을 고친다 | [docs/internals.md](docs/internals.md): 동작 원리와 실제로 겪은 함정 |
 | 고친 것을 확인한다 | [docs/testing.md](docs/testing.md): 시험 스크립트 사용법 |
 
 ## 항상 지킬 것
@@ -47,6 +47,7 @@ terminal-profile.ps1        터미널 목록에 올리기 (Windows Terminal 조�
 update.ps1                  새 버전 받기 (git pull, 그다음 올려 둔 터미널 프로필을 새로 씀)
 lib/readline.ps1            줄 편집 (PSReadLine 설정)
 lib/pager.psm1              Tab 완성 목록 (설명 표시, 스크롤)
+lib/highlight.psm1          없는 명령을 빨간색으로 (타이머로 입력 줄을 확인)
 lib/unix.ps1                유닉스 명령 연결 (Git의 도구, ls/ll/la, grep 색, cat/rm, \명령, Use-QwreeyUnix)
 lib/completion.ps1          완성 연결 (mise, carapace)
 lib/git-completion.psm1     git 완성 (carapace를 쓰지 않을 때: 없거나 5.1)

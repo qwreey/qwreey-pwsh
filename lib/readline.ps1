@@ -32,6 +32,14 @@ Set-PSReadLineOption -CompletionQueryItems 256
 # Up and Down walk only the history that starts with what is typed.
 Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
 Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
+# A command that does not exist is red while it is typed (lib/highlight.psm1).
+# The keys that end a line go through it, so that the next line does not
+# start out red.
+if (Get-Command Invoke-QwreeyLineEnd -ErrorAction SilentlyContinue) {
+	Set-PSReadLineKeyHandler -Key Enter -BriefDescription AcceptLine -Description 'Accept the line' -ScriptBlock { param($key, $arg) Invoke-QwreeyLineEnd AcceptLine $key $arg }
+	Set-PSReadLineKeyHandler -Chord Ctrl+c -BriefDescription CopyOrCancelLine -Description 'Copy the selection, or cancel the line' -ScriptBlock { param($key, $arg) Invoke-QwreeyLineEnd CopyOrCancelLine $key $arg }
+	Set-PSReadLineKeyHandler -Key Escape -BriefDescription RevertLine -Description 'Take back all that was typed' -ScriptBlock { param($key, $arg) Invoke-QwreeyLineEnd RevertLine $key $arg }
+}
 # Ctrl+D on an empty line leaves, Ctrl+W takes back a word.
 Set-PSReadLineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit
 Set-PSReadLineKeyHandler -Chord Ctrl+w -Function BackwardKillWord

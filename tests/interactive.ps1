@@ -64,6 +64,10 @@ public static class KeyFeeder {
 			case "{DOWN}":  Key(0x28, '\0', 0x100); return;
 			case "{RIGHT}": Key(0x27, '\0', 0x100); return;
 			case "{CTRL+RIGHT}": Key(0x27, '\0', 0x108); return;
+			case "{CTRL+C}": Key(0x43, (char)3, 0x08); return;
+			case "{F9}":    Key(0x78, '\0', 0); return;
+			case "{CTRL+Z}": Key(0x5A, (char)26, 0x08); return;
+			case "{CTRL+Y}": Key(0x59, (char)25, 0x08); return;
 		}
 		foreach (char ch in step) {
 			short scan = VkKeyScanW(ch);
@@ -103,6 +107,19 @@ $steps = switch ($Scenario) {
 	'menu-prefix' {
 		"cd $Repo", '{ENTER}', '{WAIT:800}',
 		'git s', '{TAB}', '{WAIT:1500}', '{DOWN}', '{WAIT:500}'
+	}
+	# A command that does not exist turns red a moment after it is typed, and
+	# the next line does not start out red.
+	# F9 writes the color commands have at that moment into the line. Pressed
+	# right after the key that ends a red line - sooner than the next look can
+	# come - it shows that the key gave the color back: 135;175;255 is the
+	# color of a command, 255;95;95 the red.
+	'missing' {
+		"Set-PSReadLineKeyHandler -Key F9 -ScriptBlock { [Microsoft.PowerShell.PSConsoleReadLine]::Insert((Get-PSReadLineOption).CommandColor.Substring(1)) }", '{ENTER}', '{WAIT:800}',
+		'npmmmmm', '{WAIT:1500}', ' install', '{WAIT:1500}', '{F9}', '{WAIT:1500}', '{ESC}', '{F9}', '{WAIT:1200}', '{ESC}',
+		'git status', '{WAIT:1500}', '{ESC}',
+		'git status | grpe x', '{WAIT:1500}', '{CTRL+C}', '{F9}', '{WAIT:1200}', '{ESC}',
+		'nosuchcmd', '{WAIT:1500}', '{ENTER}', '{F9}', '{WAIT:1500}'
 	}
 	'repaint' {
 		"cd $Repo", '{ENTER}', '{WAIT:800}',

@@ -81,6 +81,27 @@ Complete 'git push origin '
 Complete 'git stash '
 Complete 'git add '
 Complete 'mise u'
+"--- commands that exist and that do not"
+$highlight = Get-Module highlight
+$lookedUp = @{ Asked = 0 }
+$handlerBefore = $ExecutionContext.InvokeCommand.CommandNotFoundAction
+$ExecutionContext.InvokeCommand.CommandNotFoundAction = { $lookedUp.Asked++ }.GetNewClosure()
+$handlerCounting = $ExecutionContext.InvokeCommand.CommandNotFoundAction
+foreach ($name in 'git', 'nosuchcmd-here', 'Get-ChildItem', 'Get-NetAdapter', 'ls', '\git', '\nosuchcmd-here', '.\nosuch.ps1', 'get-*') {
+	$found = & $highlight { param($name) Test-QhCommand $name } $name
+	"    {0,-18} {1}" -f $name, $(if ($found) { 'found' } else { 'missing' })
+}
+"    the handler for commands not found was asked: $($lookedUp.Asked) times"
+"    the handler is back: $([object]::ReferenceEquals($ExecutionContext.InvokeCommand.CommandNotFoundAction, $handlerCounting))"
+"    a module imported to look: $([bool](Get-Module NetAdapter))"
+"    auto loading preference left behind: $([bool](Get-Variable PSModuleAutoLoadingPreference -Scope Global -ErrorAction Ignore))"
+$ExecutionContext.InvokeCommand.CommandNotFoundAction = $handlerBefore
+$typed = 'git status | grpe x; & $tool run; if ($ok) { Get-Item . }'
+"    commands of '$typed': $((& $highlight { param($line) Get-QhCommandNames $line } $typed) -join ', ')"
+$watch.Restart()
+1..20 | ForEach-Object { & $highlight { [void](Test-QhReading); Update-QhLine } }
+"    a look at a line that has not changed: $([Math]::Round($watch.Elapsed.TotalMilliseconds / 20, 2)) ms"
+
 "--- event subscribers"
 Get-EventSubscriber | ForEach-Object { "$($_.SourceIdentifier) #$($_.SubscriptionId)" }
 "--- unix tools"
