@@ -43,7 +43,6 @@ try { [Console]::OutputEncoding = [Console]::InputEncoding = $OutputEncoding } c
 
 # Line editor: suggestions, the completion pager, history search.
 Import-Module (Join-Path $PSScriptRoot 'lib\pager.psm1') -DisableNameChecking
-Import-Module (Join-Path $PSScriptRoot 'lib\highlight.psm1') -DisableNameChecking
 & (Join-Path $PSScriptRoot 'lib\readline.ps1')
 
 # Prompt. It goes in before mise, which wraps whatever prompt it finds.
