@@ -142,6 +142,61 @@ Use-QwreeyUnix
 "--- prompts on the line"
 "    " + ((Get-QuietlinePrompt | ForEach-Object { $_.Name }) -join ' ')
 
+"--- the grid of the completion list"
+# Eleven candidates in four columns. The rows a run of Tabs goes through say
+# whether a list that scrolls would come back to the top before its end.
+$pager = Get-Module pager
+$pagerConfig = Get-QwreeyPagerConfig
+$grid = 1..11 | ForEach-Object { @{ Text = "n$_"; Name = "n$_"; NameW = 3; Style = ''; Desc = ''; DescW = 0 } }
+foreach ($across in $true, $false) {
+	$pagerConfig.FillAcross = $across
+	$pagerConfig.MaxWidth = 19
+	$walk = & $pager {
+		param($grid)
+		$layout = New-QpLayout $grid 20
+		$rows = @()
+		$selected = -1
+		foreach ($press in 1..11) {
+			$selected = Get-QpMove $layout $grid.Count $selected 'Tab' $false
+			$rows += Get-QpRow $layout $selected
+		}
+		$keys = foreach ($key in 'RightArrow', 'DownArrow', 'LeftArrow', 'UpArrow', 'PageDown', 'PageUp') {
+			"$($key -replace 'Arrow') $(Get-QpMove $layout $grid.Count 5 $key $false)"
+		}
+		$top = (0..($layout.Columns - 1) | ForEach-Object { Get-QpIndex $layout 0 $_ }) -join ' '
+		"$($layout.Columns) columns, $($layout.Rows) rows; first row holds $top"
+		"rows of eleven Tabs: $($rows -join ' ')"
+		"from the sixth: $($keys -join ', '); Shift+Tab $(Get-QpMove $layout $grid.Count 5 'Tab' $true); a letter '$(Get-QpMove $layout $grid.Count 5 'A' $false)'; from none: Up $(Get-QpMove $layout $grid.Count -1 'UpArrow' $false), Down $(Get-QpMove $layout $grid.Count -1 'DownArrow' $false)"
+	} $grid
+	"    across $across"
+	$walk | ForEach-Object { "      $_" }
+}
+$pagerConfig.FillAcross = $true
+$pagerConfig.MaxWidth = 0
+
+# Thirty rows of one column, eight in view. Going down and back up, the row
+# the selection is on within the eight: the margin is kept until the list ends.
+$long = 1..30 | ForEach-Object { @{ Text = "n$_"; Name = "n$_"; NameW = 3; Style = ''; Desc = 'd'; DescW = 1 } }
+$pagerConfig.MaxRows = 8
+$pagerConfig.MaxWidth = 12
+foreach ($margin in 2, 0) {
+	$pagerConfig.ScrollMargin = $margin
+	$seen = & $pager {
+		param($long)
+		$layout = New-QpLayout $long 40
+		$scroll = 0
+		$down = foreach ($selected in 0..29) { $scroll = Get-QpScroll $layout $selected $scroll; (Get-QpRow $layout $selected) - $scroll }
+		$up = foreach ($selected in 29..0) { $scroll = Get-QpScroll $layout $selected $scroll; (Get-QpRow $layout $selected) - $scroll }
+		"$($layout.Rows) rows, $($layout.Visible) in view; down $($down -join ''), up $($up -join '')"
+	} $long
+	"    margin ${margin}: $seen"
+}
+$pagerConfig.ScrollMargin = 1e10
+"    a margin too large for the list: first row shown $(& $pager { param($long) Get-QpScroll (New-QpLayout $long 40) 15 0 } $long)"
+$pagerConfig.MaxRows = 16
+$pagerConfig.MaxWidth = 0
+$pagerConfig.ScrollMargin = 2
+
 "--- copies"
 # The pager keeps its own copy of the prompt's width function, marked @copy-of.
 $original = & (Get-Module quietline) { (Get-Command Get-QtmWidth).ScriptBlock.Ast.Body.Extent.Text }

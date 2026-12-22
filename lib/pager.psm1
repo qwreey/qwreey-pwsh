@@ -30,6 +30,8 @@ $script:ReadLine = $null   # PSReadLine's entry points; it may load after this m
 
 $script:Config = @{
 	MaxRows = 16   # rows shown at once; the rest scroll
+	ScrollMargin = 2   # rows kept in view past the selected one while the list scrolls; the selection reaches the edge only where the list ends
+	FillAcross = $true   # candidates run along a row and then down, so that going through them only ever scrolls on; $false runs them down a column, as fish does
 	MaxDetailRows = 3   # lines under the list for the selected description in full
 	DetailAlways = $true   # show it there even when its column has it whole; $false for the cut ones only
 	MaxWidth = 0   # cells the list may take; 0 for the whole window
@@ -399,10 +401,15 @@ function Get-QpInputRows {
 # The grid for a list of items: columns, rows, rows shown, and every cell drawn.
 # MaxVisible is the number of screen rows the pager may take.
 #
-# Columns are filled downwards, as fish fills them. With descriptions there
-# are as many columns (three at most) as leave each description some forty
-# cells: a description cut to a few words explains nothing, and a list that
-# is longer for it scrolls. Without descriptions, as many columns as fit.
+# With descriptions there are as many columns (three at most) as leave each
+# description some forty cells: a description cut to a few words explains
+# nothing, and a list that is longer for it scrolls. Without descriptions, as
+# many columns as fit.
+#
+# The candidates run along the rows (FillAcross) or down the columns. A list
+# scrolls up and down only: run along the rows, going through it never comes
+# back to the top before the end. Run down the columns, as fish does, the
+# bottom of each column is followed by the top of the next one.
 #
 # The selected description gets lines under the list, as many as the longest
 # description needs, to be shown in full. With DetailAlways off there are
@@ -451,6 +458,18 @@ function New-QpLayout($Items, [int]$MaxVisible) {
 	}
 	$visible = [Math]::Max(1, [Math]::Min($rows, [Math]::Min($cfg.MaxRows, $MaxVisible - $detail)))
 
+	# Count the candidates from one to the one beside it, the lines there are
+	# of them, and the candidates a page goes through
+	$across = [bool]$cfg.FillAcross
+	$stride = $rows
+	$lines = $columns
+	$page = $visible
+	if ($across) {
+		$stride = $columns
+		$lines = $rows
+		$page = $visible * $columns
+	}
+
 	# Build each cell once, plain and selected, so drawing a page only joins them
 	$descColor = Get-QpColor $cfg.ColorDescription $false
 	$back = Get-QpColor $cfg.ColorSelectedBack $true
@@ -478,11 +497,98 @@ function New-QpLayout($Items, [int]$MaxVisible) {
 		Columns   = $columns
 		Rows      = $rows
 		Visible   = $visible
+		Across    = $across
+		Stride    = $stride
+		Lines     = $lines
+		Page      = $page
 		Cells     = $cells
 		Detail    = $detail
 		DescWidth = $descW - 2
 		Width     = $width
 	}
+}
+
+# The place in the list of the candidate at a row and a column of the grid.
+# It is past the last candidate where the grid has none.
+function Get-QpIndex($Layout, [int]$Row, [int]$Column) {
+	if ($Layout.Across) { return $Row * $Layout.Columns + $Column }
+	return $Column * $Layout.Rows + $Row
+}
+
+# The row of the grid a candidate is on.
+function Get-QpRow($Layout, [int]$Index) {
+	if ($Layout.Across) { return [int][Math]::Floor($Index / $Layout.Columns) }
+	return $Index % $Layout.Rows
+}
+
+# The first row to show so that the selected candidate is in view, given the
+# first row shown now.
+#
+# The list scrolls before the selection is at the edge: ScrollMargin rows past
+# it stay in view. At the first and the last row there are none to show, and
+# the selection at the edge says that the list ends there.
+function Get-QpScroll($Layout, [int]$Selected, [int]$Scroll) {
+	if ($Selected -lt 0) { return $Scroll }
+
+	$row = Get-QpRow $Layout $Selected
+	$margin = [int][Math]::Max(0, [Math]::Min([double]$script:Config.ScrollMargin, [Math]::Floor(($Layout.Visible - 1) / 2)))
+	if ($row - $margin -lt $Scroll) { $Scroll = $row - $margin }
+	elseif ($row + $margin -ge $Scroll + $Layout.Visible) { $Scroll = $row + $margin - $Layout.Visible + 1 }
+
+	return [Math]::Max(0, [Math]::Min($Scroll, $Layout.Rows - $Layout.Visible))
+}
+
+# The candidate a key moves to from the selected one (-1 for none), or
+# nothing for a key that does not move.
+#
+# Tab goes to the next candidate, and so do the arrows of the direction the
+# candidates run in: at the end of a row or a column they go on to the next.
+# The other two arrows stay in their row or column and wrap around in it.
+function Get-QpMove($Layout, [int]$Count, [int]$Selected, [string]$Key, [bool]$Shift) {
+	# Name what the key does in this grid
+	$step = $Key
+	$steps = @{ DownArrow = 'Next'; UpArrow = 'Previous'; RightArrow = 'Beside'; LeftArrow = 'BesideBack' }
+	if ($Layout.Across) { $steps = @{ RightArrow = 'Next'; LeftArrow = 'Previous'; DownArrow = 'Beside'; UpArrow = 'BesideBack' } }
+	if ($steps.ContainsKey($Key)) { $step = $steps[$Key] }
+	if ($Key -eq 'Tab') {
+		$step = 'Next'
+		if ($Shift) { $step = 'Previous' }
+	}
+
+	switch ($step) {
+		# Next candidate, wrapping to the first
+		'Next' { return ($Selected + 1) % $Count }
+		# Previous candidate, wrapping to the last
+		'Previous' {
+			if ($Selected -le 0) { return $Count - 1 }
+			return $Selected - 1
+		}
+		# The one beside it, wrapping to the first of its row or column
+		'Beside' {
+			if ($Selected -lt 0) { return 0 }
+			$move = $Selected + $Layout.Stride
+			if ($move -ge $Count) { $move = $Selected % $Layout.Stride }
+			return $move
+		}
+		# The one beside it the other way, wrapping to the last of its row or column
+		'BesideBack' {
+			# With nothing selected Up starts from the last candidate, as it always has
+			if ($Selected -lt 0 -and $Layout.Across) { return $Count - 1 }
+			if ($Selected -lt 0) { return 0 }
+			$move = $Selected - $Layout.Stride
+			if ($move -lt 0) {
+				$move = ($Layout.Lines - 1) * $Layout.Stride + ($Selected % $Layout.Stride)
+				while ($move -ge $Count) { $move -= $Layout.Stride }
+			}
+			return $move
+		}
+		# A page on, no further than the last candidate
+		'PageDown' { return [Math]::Min($Count - 1, [Math]::Max(0, $Selected) + $Layout.Page) }
+		# A page back, no further than the first candidate
+		'PageUp' { return [Math]::Max(0, $Selected - $Layout.Page) }
+	}
+
+	return $null
 }
 
 $script:PageBottom = $null   # last screen row taken for the pager, while it is open
@@ -547,7 +653,7 @@ function Show-QpPage($Items, $Layout, [int]$Selected, [int]$Scroll) {
 	for ($r = 0; $r -lt $Layout.Visible; $r++) {
 		$rowText = New-Object System.Text.StringBuilder
 		for ($c = 0; $c -lt $Layout.Columns; $c++) {
-			$i = $c * $Layout.Rows + $Scroll + $r
+			$i = Get-QpIndex $Layout ($Scroll + $r) $c
 			if ($i -ge $Items.Count) { break }
 			if ($c -gt 0) { [void]$rowText.Append('  ') }
 			$variant = 0
@@ -697,11 +803,7 @@ function Invoke-QpPager {
 			if (-not $layout) { $layout = New-QpLayout $items (Get-QpRoom) }
 
 			# Scroll to keep the selection in view
-			if ($selected -ge 0) {
-				$row = $selected % $layout.Rows
-				if ($row -lt $scroll) { $scroll = $row }
-				elseif ($row -ge $scroll + $layout.Visible) { $scroll = $row - $layout.Visible + 1 }
-			}
+			$scroll = Get-QpScroll $layout $selected $scroll
 			Show-QpPage $items $layout $selected $scroll
 
 			$key = Read-QpKey $size
@@ -716,41 +818,11 @@ function Invoke-QpPager {
 			$shift = [bool]($key.Modifiers -band [ConsoleModifiers]::Shift)
 			$control = [bool]($key.Modifiers -band ([ConsoleModifiers]::Control -bor [ConsoleModifiers]::Alt))
 			$count = $items.Count
-			$move = $null
+			$move = Get-QpMove $layout $count $selected ([string]$key.Key) $shift
 
 			switch ($key.Key) {
-				# Next candidate, or the previous one with Shift
-				'Tab' {
-					if ($shift) { if ($selected -le 0) { $move = $count - 1 } else { $move = $selected - 1 } }
-					else { $move = ($selected + 1) % $count }
-				}
-				# Next candidate, wrapping to the first
-				'DownArrow' { $move = ($selected + 1) % $count }
-				# Previous candidate, wrapping to the last
-				'UpArrow'   { if ($selected -le 0) { $move = $count - 1 } else { $move = $selected - 1 } }
-				# Same row of the next column, wrapping to the first
-				'RightArrow' {
-					if ($selected -lt 0) { $move = 0 }
-					else {
-						$move = $selected + $layout.Rows
-						if ($move -ge $count) { $move = $selected % $layout.Rows }
-					}
-				}
-				# Same row of the previous column, wrapping to the last
-				'LeftArrow' {
-					if ($selected -lt 0) { $move = 0 }
-					else {
-						$move = $selected - $layout.Rows
-						if ($move -lt 0) {
-							$move = ($layout.Columns - 1) * $layout.Rows + ($selected % $layout.Rows)
-							while ($move -ge $count) { $move -= $layout.Rows }
-						}
-					}
-				}
-				# A page on, no further than the last candidate
-				'PageDown' { $move = [Math]::Min($count - 1, [Math]::Max(0, $selected) + $layout.Visible) }
-				# A page back, no further than the first candidate
-				'PageUp'   { $move = [Math]::Max(0, $selected - $layout.Visible) }
+				# A key that moves is dealt with after the switch: matched here, it is kept from the default
+				{ $null -ne $move } { }
 				# Take the selection, or run the line without one
 				'Enter' {
 					# With a selection Enter only takes it; the line is run by the next Enter.

@@ -68,7 +68,7 @@ PSReadLine의 동작(Tab 메뉴, 다시 그리기, 결과 줄)은 함수 호출�
 | `menu` | `git ` Tab, ↓ | 명령 목록이 설명과 함께 뜨고 첫 항목이 입력 줄에 들어감 |
 | `menu-prefix` | `git s` Tab, ↓ | `s`로 시작하는 명령만 뜸 |
 | `pager` | `git add --` Tab, ↓ 세 번 | 옵션마다 설명이 옆에 붙고, 세 번째 옵션이 입력 줄에 들어감. 그 옵션의 설명이 `rows …` 줄 아래에도 나옴 |
-| `pager-scroll` | `git commit --` Tab, ↓ 스무 번 | 목록이 밀려 올라가고 맨 아래가 `rows 5 to 20 of N` |
+| `pager-scroll` | `git commit --` Tab, ↓ 스무 번 | 목록이 밀려 올라가고 맨 아래가 `rows 7 to 22 of N`. 고른 줄 아래로 두 줄이 더 보임 |
 | `pager-escape` | `git add --` Tab, ↓ 두 번, Esc, `d`, Tab | Esc 뒤 `git add --`로 돌아오고 목록이 지워짐. 이어서 `--dry-run`으로 완성됨 |
 | `pager-type` | `git ` Tab, `s`, `t`, Tab 두 번, Enter | 글자를 칠 때마다 목록이 줄어듦. Enter 뒤 두 번째 후보가 입력 줄에 남고 실행되지는 않음 (5.1은 `git status`, carapace는 `git stash`) |
 | `pager-bottom` | 60줄 출력, 실패하는 명령, `git add --` Tab, ↓ 두 번 | 화면 맨 아래에서 목록이 열려도 `err! 1`과 프롬프트가 한 번만, 온전히 남음 |
@@ -76,7 +76,8 @@ PSReadLine의 동작(Tab 메뉴, 다시 그리기, 결과 줄)은 함수 호출�
 | `pager-detail` | 목록 폭을 70칸으로 줄이고 `git add --` Tab, ↓ 다섯 번 | 설명들이 `…`으로 잘리고, 다섯 번째 후보의 설명 전체가 `rows …` 줄 아래에 나옴 |
 | `unix` | `ls`, `ll lib\*.ps1`, `git log \| head -2`, `\ls -d docs`, `winget list \| grep -i clip` | `ls`가 여러 열로, `ll`이 세 파일을 따옴표 없이, 커밋 한 줄, `docs`, Clipchamp 한 줄. 프롬프트를 여러 번 거친 뒤에도 `grep`이 동작함 |
 | `unix-names` | `sh`를 도구 함수에 연결해 그냥, 파이프 입력과 함께, 다음 명령으로 넘기며, 변수에 담으며 실행. 이어서 `grep` 성공과 실패, `ls nosuchfile`, `la`, `Use-QwreeyUnix -Off`, `ls lib` | 차례로 `SEES-A-TERMINAL`, `IS TOLD: --color=always`, `--color=auto`, `--color=auto`. 실패한 `grep`과 `ls`에 `err! 1`, `err! 2`. `la`가 eza의 목록으로, 끈 뒤의 `ls`가 PowerShell의 표로 나옴 |
-| `pager-path` | `Get-Item <이 폴더>\` Tab, ↓ 두 번 | 폴더와 파일이 여러 열로 뜨고(설명 없음) 두 번째 것이 경로로 입력 줄에 들어감 |
+| `pager-path` | `Get-Item <이 폴더>\` Tab, Tab 두 번 | 폴더와 파일이 여러 열로 뜨고(설명 없음) 두 번째 것이 경로로 입력 줄에 들어감 |
+| `pager-across` | `Get-Item <Windows 폴더>\` Tab, Tab 세 번, 잠깐 쉬고 Tab 일흔일곱 번, ↓ 두 번 | 여러 열이고 창에 다 안 들어가는 목록. 세 번째 Tab은 첫 줄의 셋째 열에 있음. 여든 번 뒤에는 목록이 아래로만 밀려 있고, ↓ 두 번은 같은 열에서 두 줄 내려감. 고른 줄 아래로 두 줄이 더 보임 |
 | `pager-error` | `git add --` Tab, Esc, `Get-QwreeyPagerError` | 목록이 안 뜰 때 쓰는 진단. 삼킨 오류가 출력됨. 비어 있으면 완성 결과가 없었던 것 |
 | `predict` | `git status --short` 실행 후 `git st` + →, `git st` + Ctrl+→, `git st` | PowerShell 7 전용. 첫 번째는 `git status --short`가, 두 번째는 `git status`가 실행되고, 세 번째는 제안이 붙은 채 화면에 남음 |
 | `repaint` | 파일을 두 번 생성, 이어서 `if (` | 파일을 만들 때마다 `?` 숫자가 하나씩 늘어남(프롬프트가 뜬 뒤 0.3초 안에 바뀜). 늘지 않거나 한 박자 늦으면 다시 그리기가 깨진 것. `if (` 뒤에 `$`가 오류 색으로 바뀌어도 줄이 온전함 |

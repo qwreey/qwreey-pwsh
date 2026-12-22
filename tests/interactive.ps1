@@ -197,10 +197,19 @@ $steps = switch ($Scenario) {
 		'{HEIGHT:60}', '{WAIT:3000}', '{DOWN}', '{WAIT:3000}',
 		'{ESC}', '{WAIT:1000}'
 	}
-	# Folders and files of this project together; the second Down is on a folder
+	# Folders and files of this project together; the second Tab is on a folder
 	# or a file, written into the line as a path.
 	'pager-path' {
-		"Get-Item $Root\", '{TAB}', '{WAIT:1500}', '{DOWN}', '{DOWN}', '{WAIT:500}'
+		"Get-Item $Root\", '{TAB}', '{WAIT:1500}', '{TAB}', '{TAB}', '{WAIT:500}'
+	}
+	# A list in several columns that does not fit the window. Three Tabs go
+	# along the first row. Eighty in all are past the first page, and the list
+	# has only scrolled on: it has not been back to the top. Two Downs then
+	# stay in the column.
+	'pager-across' {
+		"Get-Item $env:SystemRoot\", '{TAB}', '{WAIT:1500}', '{TAB}', '{TAB}', '{TAB}', '{WAIT:4000}'
+		@('{TAB}') * 77
+		'{WAIT:4000}', '{DOWN}', '{DOWN}', '{WAIT:4000}'
 	}
 	# When the pager shows nothing: the error it swallowed.
 	'pager-error' {
