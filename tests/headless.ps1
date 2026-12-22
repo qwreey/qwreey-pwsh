@@ -197,6 +197,9 @@ $pagerConfig.MaxRows = 16
 $pagerConfig.MaxWidth = 0
 $pagerConfig.ScrollMargin = 2
 
+"--- the way in to update.ps1"
+"    qpwsh-update is a $((Get-Command qpwsh-update).CommandType): $(((Get-Command qpwsh-update).Definition).Trim().Replace($QwreeyPwsh.Root, '<root>'))"
+
 "--- copies"
 # The pager keeps its own copy of the prompt's width function, marked @copy-of.
 $original = & (Get-Module quietline) { (Get-Command Get-QtmWidth).ScriptBlock.Ast.Body.Extent.Text }

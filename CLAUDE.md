@@ -45,7 +45,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tests\headless.ps1
 profile.ps1                 진입점
 shell.cmd                   단독 창 런처
 terminal-profile.ps1        터미널 목록에 올리기 (Windows Terminal 조각 파일, VS Code settings.json)
-update.ps1                  새 버전 받기 (git pull, 그다음 올려 둔 터미널 프로필을 새로 씀)
+update.ps1                  새 버전 받기 (셸 안에서는 qpwsh-update. 받아 와서 보여 주고, 물은 뒤 적용하고, 올려 둔 터미널 프로필을 새로 씀)
 lib/readline.ps1            줄 편집 (PSReadLine 설정)
 lib/pager.psm1              Tab 완성 목록 (설명 표시, 스크롤)
 lib/unix.ps1                유닉스 명령 연결 (Git의 도구, ls/ll/la, grep 색, cat/rm, \명령, Use-QwreeyUnix)

@@ -68,6 +68,10 @@ if (Get-Command mise -CommandType Application -ErrorAction SilentlyContinue) {
 . (Join-Path $PSScriptRoot 'lib\unix.ps1')
 . (Join-Path $PSScriptRoot 'lib\completion.ps1')
 
+# Gets the new version of this folder. Only the way in: what it does is in
+# update.ps1, which is read from disk when this is called.
+function qpwsh-update { & (Join-Path $QwreeyPwsh.Root 'update.ps1') @args }
+
 # Yours: local.ps1 is not tracked, put aliases and overrides there.
 if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'local.ps1')) {
 	. (Join-Path $PSScriptRoot 'local.ps1')

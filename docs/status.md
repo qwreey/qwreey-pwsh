@@ -10,7 +10,7 @@
 | `profile.ps1` | 진입점. 인코딩, 줄 편집, 프롬프트, mise, 유닉스 명령, 완성, `local.ps1` 순으로 불러와요 |
 | `shell.cmd` | 단독 창 런처. PowerShell 7이 있으면 그것을, 없으면 내장 PowerShell을 띄워요 |
 | `terminal-profile.ps1` | Windows Terminal과 VS Code의 터미널 목록에 `qpwsh`라는 프로필을 올리고 빼요. 직접 돌릴 때만 폴더 밖에 써요 |
-| `update.ps1` | 새 버전을 받고(`git pull --recurse-submodules`), 올려 둔 터미널 프로필을 새 버전에 맞게 다시 써요. 올린 적 없는 프로필은 올리지 않아요 |
+| `update.ps1` | 새 버전을 받아 와서(`git fetch`) 목록으로 보여 주고, diff를 볼지와 적용할지를 물은 뒤, 보여 준 그 커밋으로 옮겨요(`git merge --ff-only`). 그다음 올려 둔 터미널 프로필을 새 버전에 맞게 다시 써요. 올린 적 없는 프로필은 올리지 않아요. 셸 안에서는 `qpwsh-update`로 불러요 |
 | `lib/readline.ps1` | PSReadLine 설정: 키 연결, 히스토리 검색, 예측, 색 |
 | `lib/pager.psm1` | Tab 완성 목록. 후보 옆에 설명을 놓고, 길면 스크롤하고, 종류별로 색을 입혀요. PSReadLine 메뉴를 대체해요 |
 | `lib/unix.ps1` | 유닉스 명령 연결: Git의 `usr\bin`을 PATH 끝에 추가, `ls`/`ll`/`la`(eza 또는 그 폴더의 `ls`), `grep`/`diff`에 색, `cat`/`cp`/`mv`/`rm`/`diff`/`sort`를 유닉스 것으로, `\명령`으로 원래 실행 파일 부르기. `Use-QwreeyUnix`로 폴더를 바꾸거나 끔 |
@@ -82,7 +82,9 @@ quietline-fish의 기본 설정(`conf.d/00-qtm_conf_default.fish`)을 기준으�
 | 전역 변수 누출 | headless | `$QwreeyPwsh` 하나 | 같음 (carapace가 넣는 것은 별도) |
 | 터미널 목록에 올리기: 지어낸 `settings.json` 열한 가지에 넣기, 다시 넣기, 빼기. 다른 멤버가 있던 다섯 가지(한 줄, 주석과 끝 쉼표와 CRLF와 BOM, 탭과 다른 프로필, 줄 끝 주석, `{}`)는 빼면 넣기 전과 바이트까지 같음. JSON이 아닌 글과 UTF-8이 아닌 파일은 오류를 내고 그대로 둠 | `tests\terminal-profile.ps1` | 정상 | 정상 |
 | 올려 둔 프로필만 새로 쓰기(`-Refresh`): 올린 적 없으면 조각 파일도 설정도 그대로, 옛 버전이 쓴 항목은 새로 써지고 시작 폴더가 들어감, `-StartIn`으로 고른 폴더는 남음, 고치기 전의 조각 파일과 설정이 백업 폴더에 남음, 읽지 못하는 `settings.json`은 알리고 그대로 둠, 한 번 더 돌려도 그대로 | `tests\terminal-profile.ps1` | 정상 | 정상 |
-| 새 버전 받기: 임시 저장소 두 개로, 옛 `terminal-profile.ps1`을 가진 쪽에서 `update.ps1`을 돌리면 새 스크립트를 받아 옛 조각 파일에 시작 폴더를 넣음. 고쳐 둔 파일이 새 버전과 겹치면 오류로 멈추고 조각 파일은 그대로 | 손으로 한 번(2026-12-21), 시험 스크립트 없음 | 정상 | 정상 |
+| 새 버전 받기: 임시 저장소 두 개로, 옛 `terminal-profile.ps1`을 가진 쪽에서 `update.ps1`을 돌리면 새 스크립트를 받아 옛 조각 파일에 시작 폴더를 넣음 | 손으로 한 번(2026-12-21, 묻는 흐름을 넣기 전) | 정상 | 정상 |
+| 새 버전 받기의 질문: 둘 다 아니라고 하거나 둘째에 Enter만 누르거나 답이 아예 없으면 아무것도 안 바뀜(올라가 있는 커밋과 `git status`가 그대로), `y`(한글 자판의 `ㅛ`)면 보여 준 커밋으로 옮기고 프롬프트(서브모듈)도 받음, 묻는 사이에 원격에 올라온 커밋은 적용되지 않고 다음번에 받음, 새 것이 없으면 묻지 않음, `-Yes`면 묻지 않고 받음, 업데이트가 건드리는 파일을 고쳐 뒀거나 양쪽에 커밋이 있거나 따라가는 원격 브랜치가 없으면 멈추고 그대로 | `tests\update.ps1` | 정상 | 정상 |
+| `qpwsh-update`를 셸에서 쳐서 질문 둘에 Enter와 `y`로 답함: 목록, 색이 든 diff, 적용, 끝 문장이 차례로 나오고 복제본이 원격의 커밋으로 옮겨짐 | 실제 터미널 (임시 저장소 한 쌍의 프로필로 띄움, 화면을 그림으로 찍어 확인) | 시험 안 함 | 정상 |
 | `qpwsh` 프로필이 홈 폴더에서 열림. 시작 폴더를 적기 전에는 Windows Terminal을 띄운 폴더에서 열렸음 | 실제 Windows Terminal에서 조각을 고치기 전후로 창을 열어 프롬프트의 폴더를 봄 | 시험 안 함 | 정상 |
 | Windows Terminal 1.25가 조각 파일을 읽어 `qpwsh`를 자기 프로필 목록에 올림 | 실제 Windows Terminal의 `settings.json`에 항목이 생기는 것으로 확인 | 정상 | 상태 보기만 |
 

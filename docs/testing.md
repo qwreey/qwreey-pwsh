@@ -49,7 +49,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\terminal-profile.ps1
 
 틀린 곳에는 `DIFFERS`가 찍혀요. 5.1과 7 양쪽에서 돌려요.
 
-`update.ps1`에는 시험 스크립트가 없어요. 손으로 볼 때는 임시 폴더에 이 저장소를 두 번 복제해(받는 쪽, 올리는 쪽) 올리는 쪽에 커밋을 얹고, 받는 쪽의 `update.ps1`을 `-ProfileOptions @{ FragmentRoot = <임시 폴더>; VSCodeSettings = <없는 경로> }`로 돌려요. 그러면 실제 터미널 목록을 건드리지 않아요.
+`update.ps1`은 `tests\update.ps1`로 봐요. 임시 폴더에 이 저장소를 두 번 복제해(원격 노릇을 하는 쪽, 받는 쪽) 원격 쪽에 커밋을 얹고, 받는 쪽의 `update.ps1`에 질문의 답을 차례로 넘겨요. 경우마다 무엇을 물었는지, 무엇을 말했는지, 받는 쪽이 옮겨졌는지를 찍고, 기대와 다르면 `DIFFERS`가 찍혀요. 이 폴더의 `update.ps1`과 `profile.ps1`은 커밋하지 않은 지금 상태로 들어가요. 5.1과 7 양쪽에서 돌려요.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\update.ps1
+```
+
+질문을 직접 눌러 보려면 `-Keep`을 붙여요. 받을 커밋이 하나 남은 채로 임시 저장소를 남기고, 그쪽 `update.ps1`을 부르는 명령을 알려 줘요. 그 명령에는 `-ProfileOptions @{ FragmentRoot = <임시 폴더>; VSCodeSettings = <없는 경로> }`가 붙어 있어요. **이 옵션 없이 임시 저장소의 `update.ps1`이나 `qpwsh-update`를 돌리면 안 돼요.** 실제 터미널 목록의 `qpwsh` 프로필이 임시 저장소를 가리키도록 다시 쓰여요.
 
 실제 Windows Terminal에 올렸을 때는 Windows Terminal의 `settings.json`에 `"source": "qpwsh"` 항목이 생겼는지로 확인해요. Windows Terminal은 설정을 다시 읽을 때 조각 파일도 다시 읽어요.
 
